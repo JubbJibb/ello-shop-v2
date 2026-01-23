@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_23_032917) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_23_113544) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_23_032917) do
   end
 
   create_table "orders", force: :cascade do |t|
+    t.integer "chicken_quantity"
+    t.decimal "chicken_unit_price"
     t.datetime "created_at", null: false
     t.text "customer_address"
     t.string "customer_name"
@@ -33,7 +35,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_23_032917) do
     t.date "delivery_date"
     t.date "order_date"
     t.string "order_number"
+    t.integer "pork_quantity"
+    t.decimal "pork_unit_price"
     t.integer "status", default: 0
+    t.decimal "total_cost", precision: 10, scale: 2, default: "0.0"
     t.datetime "updated_at", null: false
     t.index ["order_number"], name: "index_orders_on_order_number", unique: true
   end

@@ -64,3 +64,6 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# Tailwind CSS for Rails
+gem "tailwindcss-rails"

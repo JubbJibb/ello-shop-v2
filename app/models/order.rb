@@ -1,51 +1,40 @@
 class Order < ApplicationRecord
-    has_many :order_items, dependent: :destroy
-    accepts_nested_attributes_for :order_items, 
-                                  allow_destroy: true,
-                                  reject_if: proc { |attributes| attributes['quantity'].to_i <= 0 }
-    
-    # Validations
-    validates :order_date, presence: true
-    validates :customer_name, presence: true
-    validates :status, presence: true
-    validates :delivery_channel, presence: true
-    
-    # Enum for status - Rails 8.1.2 syntax with positional arguments
-    enum :status, { pending: 0, packing: 1, done: 2, cancelled: 3 }, default: :pending
-    
-    # Callbacks
-    before_create :generate_order_number
-    
-    # Calculate total cost
-    def total_cost
-      product_cost = order_items.sum { |item| item.quantity * item.unit_price }
-      product_cost + (delivery_cost || 0)
-    end
-    
-    # Get quantity for each flavor
-    def pork_quantity
-      order_items.where(product_flavor: 'Pork').sum(:quantity)
-    end
-    
-    def chicken_quantity
-      order_items.where(product_flavor: 'Chicken').sum(:quantity)
-    end
-    
-    private
-    
-    def generate_order_number
-      # Generate order number like: EL20240123-001
-      date_prefix = order_date.strftime('%Y%m%d')
-      last_order = Order.where("order_number LIKE ?", "EL#{date_prefix}-%").order(:order_number).last
-      
-      if last_order
-        last_number = last_order.order_number.split('-').last.to_i
-        new_number = last_number + 1
-      else
-        new_number = 1
-      end
-      
-      self.order_number = "EL#{date_prefix}-#{new_number.to_s.rjust(3, '0')}"
-    end
+  # Enums
+  enum :status, {
+    pending: 0,
+    confirmed: 1,
+    preparing: 2,
+    out_for_delivery: 3,
+    delivered: 4,
+    cancelled: 5
+  }, default: :pending
+
+  enum :delivery_channel, {
+    pickup: 0,
+    delivery: 1,
+    shipping: 2
+  }, default: :delivery
+
+  # Validations
+  validates :customer_name, presence: true
+  validates :order_date, presence: true
+  validates :status, presence: true
+  validates :delivery_channel, presence: true
+
+  # Callbacks
+  before_validation :set_defaults, on: :create
+
+  private
+
+  def set_defaults
+    self.order_date ||= Date.today
+    self.status ||= :pending
+    self.delivery_channel ||= :delivery
+    self.total_cost ||= 0
+    self.delivery_cost ||= 0
+    self.pork_quantity ||= 0
+    self.pork_unit_price ||= 0
+    self.chicken_quantity ||= 0
+    self.chicken_unit_price ||= 0
   end
-  
+end

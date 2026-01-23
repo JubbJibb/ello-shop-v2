@@ -7,19 +7,15 @@
 </head>
 <body class="bg-gray-50">
   <div class="min-h-screen py-8">
-    <!-- Header -->
-    <div class="max-w-4xl mx-auto px-4 mb-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900">Create New Order</h1>
-          <p class="text-gray-600 mt-1">Add a new order for Ello dog cookies</p>
-        </div>
-        <%= link_to "← Back to Orders", admin_orders_path, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+    <div class="max-w-4xl mx-auto px-4">
+      <!-- Header -->
+      <div class="mb-6">
+        <%= link_to "← Back to Orders", admin_orders_path, class: "text-blue-600 hover:text-blue-800 font-medium mb-4 inline-block" %>
+        <h1 class="text-3xl font-bold text-gray-900">🍪 Create New Order</h1>
+        <p class="text-gray-600 mt-1">Add a new order for Ello dog cookies</p>
       </div>
-    </div>
 
-    <!-- Form -->
-    <div class="px-4">
+      <!-- Form -->
       <%= render 'form', order: @order %>
     </div>
   </div>

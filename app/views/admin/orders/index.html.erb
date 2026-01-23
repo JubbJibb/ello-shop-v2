@@ -1,92 +1,123 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Ello Orders</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50">
-  <div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-8">
-      <h1 class="text-3xl font-bold text-gray-900">🐕 Ello Orders Management</h1>
-      <%= link_to "➕ New Order", new_admin_order_path, class: "bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-semibold" %>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">🍪 Ello Orders</h1>
+      <p class="text-gray-600 mt-1">Manage your dog cookie orders</p>
     </div>
+    <%= link_to new_admin_order_path, class: "px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg shadow-lg transition" do %>
+      ➕ New Order
+    <% end %>
+  </div>
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white rounded-lg shadow p-6">
-        <p class="text-gray-600 text-sm">Total Orders</p>
-        <p class="text-3xl font-bold text-gray-900"><%= @total_orders %></p>
-      </div>
-      
-      <div class="bg-blue-50 rounded-lg shadow p-6">
-        <p class="text-blue-600 text-sm">Packing</p>
-        <p class="text-3xl font-bold text-blue-700"><%= @packing_count %></p>
-      </div>
-      
-      <div class="bg-green-50 rounded-lg shadow p-6">
-        <p class="text-green-600 text-sm">Done</p>
-        <p class="text-3xl font-bold text-green-700"><%= @done_count %></p>
-      </div>
-      
-      <div class="bg-purple-50 rounded-lg shadow p-6">
-        <p class="text-purple-600 text-sm">Total Revenue</p>
-        <p class="text-3xl font-bold text-purple-700">฿<%= number_with_delimiter(@total_revenue.to_i, delimiter: ',') %></p>
-      </div>
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+      <p class="text-gray-500 text-sm">Total Orders</p>
+      <p class="text-3xl font-bold text-gray-900"><%= @orders.count %></p>
     </div>
+    <div class="bg-green-50 rounded-lg shadow p-6">
+      <p class="text-green-700 text-sm">Delivered</p>
+      <p class="text-3xl font-bold text-green-900"><%= @orders.delivered.count %></p>
+    </div>
+    <div class="bg-yellow-50 rounded-lg shadow p-6">
+      <p class="text-yellow-700 text-sm">Pending</p>
+      <p class="text-3xl font-bold text-yellow-900"><%= @orders.pending.count %></p>
+    </div>
+    <div class="bg-blue-50 rounded-lg shadow p-6">
+      <p class="text-blue-700 text-sm">Total Revenue</p>
+      <p class="text-3xl font-bold text-blue-900">฿<%= @orders.sum(:total_cost).round(2) %></p>
+    </div>
+  </div>
 
-    <!-- Orders Table -->
-    <div class="bg-white rounded-lg shadow overflow-hidden">
-      <% if @orders.any? %>
+  <!-- Orders Table -->
+  <div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <% if @orders.any? %>
+      <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Order #</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pork</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Chicken</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Channel</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order #</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Products</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delivery</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
             <% @orders.each do |order| %>
               <tr class="hover:bg-gray-50">
-                <td class="px-6 py-4 whitespace-nowrap font-medium"><%= order.order_number %></td>
-                <td class="px-6 py-4 whitespace-nowrap"><%= order.order_date.strftime("%d/%m/%y") %></td>
-                <td class="px-6 py-4"><%= order.customer_name %></td>
-                <td class="px-6 py-4 text-center"><%= order.pork_quantity %></td>
-                <td class="px-6 py-4 text-center"><%= order.chicken_quantity %></td>
-                <td class="px-6 py-4 font-semibold">฿<%= number_with_delimiter(order.total_cost.to_i) %></td>
-                <td class="px-6 py-4"><%= order.delivery_channel %></td>
-                <td class="px-6 py-4">
-                  <span class="px-3 py-1 rounded-full text-xs font-semibold
-                    <%= case order.status
-                        when 'pending' then 'bg-yellow-100 text-yellow-800'
-                        when 'packing' then 'bg-blue-100 text-blue-800'
-                        when 'done' then 'bg-green-100 text-green-800'
-                        when 'cancelled' then 'bg-red-100 text-red-800'
-                        end %>">
-                    <%= order.status.humanize %>
+                <td class="px-6 py-4 whitespace-nowrap font-medium text-blue-600">
+                  <%= order.order_number %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <%= order.order_date.strftime("%d/%m/%Y") %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <div><%= order.customer_name %></div>
+                  <% if order.customer_address.present? %>
+                    <div class="text-xs text-gray-500"><%= truncate(order.customer_address, length: 30) %></div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <% products = [] %>
+                  <% products << "🐷 #{order.pork_quantity}x Pork" if order.pork_quantity.to_i > 0 %>
+                  <% products << "🐔 #{order.chicken_quantity}x Chicken" if order.chicken_quantity.to_i > 0 %>
+                  <% if products.any? %>
+                    <%= products.join("<br>").html_safe %>
+                  <% else %>
+                    <span class="text-gray-400">No items</span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                      <%= order.delivery_channel&.titleize || 'N/A' %>
+                    </span>
+                  </div>
+                  <% if order.delivery_date.present? %>
+                    <div class="text-xs text-gray-500 mt-1">📅 <%= order.delivery_date.strftime("%d/%m/%Y") %></div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                  ฿<%= order.total_cost.round(2) %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <% status_colors = {
+                    'pending' => 'bg-yellow-100 text-yellow-800',
+                    'confirmed' => 'bg-blue-100 text-blue-800',
+                    'preparing' => 'bg-indigo-100 text-indigo-800',
+                    'out_for_delivery' => 'bg-purple-100 text-purple-800',
+                    'delivered' => 'bg-green-100 text-green-800',
+                    'cancelled' => 'bg-red-100 text-red-800'
+                  } %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= status_colors[order.status] || 'bg-gray-100 text-gray-800' %>">
+                    <%= order.status.titleize %>
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm">
-                  <%= link_to "Edit", edit_admin_order_path(order), class: "text-blue-600 hover:text-blue-800 mr-3" %>
-                  <%= link_to "Delete", admin_order_path(order), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' }, class: "text-red-600 hover:text-red-800" %>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <div class="flex space-x-2">
+                    <%= link_to "👁️", admin_order_path(order), class: "text-blue-600 hover:text-blue-900", title: "View" %>
+                    <%= link_to "✏️", edit_admin_order_path(order), class: "text-green-600 hover:text-green-900", title: "Edit" %>
+                    <%= link_to "🗑️", admin_order_path(order), method: :delete, 
+                        data: { confirm: "Are you sure you want to delete this order?" },
+                        class: "text-red-600 hover:text-red-900", title: "Delete" %>
+                  </div>
                 </td>
               </tr>
             <% end %>
           </tbody>
         </table>
-      <% else %>
-        <div class="text-center py-12">
-          <p class="text-gray-500 text-lg mb-4">No orders yet</p>
-          <%= link_to "Create your first order", new_admin_order_path, class: "bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-semibold inline-block" %>
-        </div>
-      <% end %>
-    </div>
+      </div>
+    <% else %>
+      <div class="text-center py-12">
+        <p class="text-gray-500 text-lg">No orders yet! 🍪</p>
+        <p class="text-gray-400 mt-2">Create your first order to get started.</p>
+        <%= link_to "Create Order", new_admin_order_path, class: "mt-4 inline-block px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-lg transition" %>
+      </div>
+    <% end %>
   </div>
-</body>
-</html>
+</div>
