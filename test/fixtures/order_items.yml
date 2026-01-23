@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  order: one
+  product_flavor: MyString
+  quantity: 1
+  unit_price: 9.99
+
+two:
+  order: two
+  product_flavor: MyString
+  quantity: 1
+  unit_price: 9.99
