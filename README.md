@@ -16,6 +16,7 @@ A comprehensive Ruby on Rails web application for managing homemade dog cookie o
 - 📊 Profit & loss analysis with margin calculations
 - 📈 Dashboard with timeline visualization
 - ⚙️ Centralized settings management
+- 📥 Excel export for orders and costs
 - 🎨 Modern, responsive UI with custom branding
 
 ---
@@ -36,6 +37,7 @@ The application follows the **Model-View-Controller (MVC)** pattern:
   - `MarginsController` - Profit/loss calculations
   - `DashboardsController` - Analytics and timeline data
   - `SettingsController` - Default price configuration
+  - `DownloadsController` - Excel export functionality
 
 - **Views:** Presentation layer (`app/views/admin/`)
   - ERB templates with Tailwind CSS styling
@@ -96,6 +98,7 @@ ello-shop-v2/
 - `turbo-rails` - Hotwire Turbo integration
 - `stimulus-rails` - Hotwire Stimulus integration
 - `image_processing` - Image variant processing
+- `caxlsx_rails` - Excel file generation and export
 
 ---
 
@@ -190,7 +193,7 @@ The application uses a custom color scheme inspired by warm, earthy tones:
 - **Icons:** SVG icons with consistent styling
 
 ### Typography
-- **Font:** Inter (Google Fonts)
+- **Font:** Comfortaa (Google Fonts)
 - **Headings:** Bold, dark brown (`#523519`)
 - **Body Text:** Various shades of brown and green
 
@@ -236,6 +239,8 @@ cd ello-shop-v2
 ```bash
 bundle install
 ```
+
+**Note:** This will install all required gems including `caxlsx_rails` for Excel export functionality.
 
 #### 3. Setup Database
 
@@ -382,12 +387,14 @@ rails db:migrate
 - ✅ Real-time total calculation
 - ✅ Date and status filtering
 - ✅ Pagination (10 orders per page)
+- ✅ Excel export with formatted data
 
 ### Cost Tracking
 - ✅ Record expenses by category
 - ✅ Category summaries
 - ✅ Date range filtering
 - ✅ All-time and period totals
+- ✅ Excel export with category breakdown
 
 ### Profit & Loss Analysis
 - ✅ Revenue calculation by product type
@@ -406,6 +413,12 @@ rails db:migrate
 - ✅ Default price configuration
 - ✅ Singleton pattern implementation
 - ✅ Pre-fill prices in new orders
+
+### Data Export
+- ✅ Excel export for orders (all order details with summary)
+- ✅ Excel export for costs (with category breakdown)
+- ✅ Formatted Excel files with custom styling
+- ✅ Download links in sidebar navigation
 
 ---
 
@@ -426,6 +439,8 @@ rails db:migrate
 /admin/margin             # Profit & loss analysis
 /admin/setting            # View settings
 /admin/setting/edit       # Edit settings
+/admin/downloads/orders   # Export orders to Excel
+/admin/downloads/costs   # Export costs to Excel
 ```
 
 ### Root Route
@@ -443,10 +458,25 @@ Place `background.jpg` in `public/` or `app/assets/images/` for custom backgroun
 ### Banner Image
 Place `NewBanner.png` in `app/assets/images/` for the header banner.
 
+### Excel Export Configuration
+
+The application uses `caxlsx_rails` for Excel file generation. The MIME type for `.xlsx` is automatically registered via `config/initializers/mime_types.rb` and `config/initializers/caxlsx.rb`.
+
+**Export Features:**
+- Orders export includes: order details, customer info, quantities, prices, totals, status, and delivery channel
+- Costs export includes: expense date, category, amount, description, and category summary
+- Both exports include formatted headers, custom styling, and summary rows
+
+**Accessing Exports:**
+- Navigate to the sidebar and click "Downloads" section
+- Click "Orders" to download all orders as Excel
+- Click "Costs" to download all costs as Excel
+
 ### Customization
 - Colors can be adjusted in `app/assets/stylesheets/application.tailwind.css`
 - Layout components in `app/views/layouts/`
 - Form partials in respective view directories
+- Excel export templates in `app/controllers/admin/downloads_controller.rb`
 
 ---
 
