@@ -11,13 +11,15 @@ A comprehensive Ruby on Rails web application for managing homemade dog cookie o
 **Description:** A full-featured order management system for a homemade dog cookie business. The application provides complete order tracking, cost management, profit/loss analysis, and administrative tools.
 
 **Key Features:**
-- 🛒 Complete order management system
-- 💰 Cost tracking by category
-- 📊 Profit & loss analysis with margin calculations
-- 📈 Dashboard with timeline visualization
+- 🛒 Complete order management system with interactive status updates
+- 💰 Cost tracking by category with detailed breakdowns
+- 📊 Profit & loss analysis with accurate margin calculations
+- 📈 Interactive dashboard with timeline and status distribution charts
 - ⚙️ Centralized settings management
 - 📥 Excel export for orders and costs
 - 🎨 Modern, responsive UI with custom branding
+- 🔍 Advanced filtering, sorting, and pagination
+- 📱 Clickable charts with detailed order views
 
 ---
 
@@ -32,11 +34,11 @@ The application follows the **Model-View-Controller (MVC)** pattern:
   - `Setting` - Singleton pattern for application-wide settings
 
 - **Controllers:** Request handling and business logic (`app/controllers/admin/`)
-  - `OrdersController` - CRUD operations for orders
+  - `OrdersController` - CRUD operations with filtering, sorting, and pagination
   - `CostsController` - Cost entry management
-  - `MarginsController` - Profit/loss calculations
-  - `DashboardsController` - Analytics and timeline data
-  - `SettingsController` - Default price configuration
+  - `MarginController` - Profit/loss calculations with cost allocation
+  - `DashboardController` - Analytics, timeline data, and revenue metrics
+  - `SettingController` - Default price configuration (singleton)
   - `DownloadsController` - Excel export functionality
 
 - **Views:** Presentation layer (`app/views/admin/`)
@@ -61,8 +63,363 @@ ello-shop-v2/
 ### Design Patterns
 - **Singleton Pattern:** `Setting` model ensures single configuration record
 - **RESTful Routes:** Standard Rails resource routing
-- **Service Objects:** Business logic encapsulated in controllers
+- **Service Objects:** Business logic encapsulated in service classes (`RevenueCalculator`, `TimelineBuilder`)
+- **Concerns:** Reusable controller logic (`Filterable`, `Sortable`, `Paginated`)
 - **Partial Views:** Reusable UI components
+
+---
+
+## 🔧 Technical Design
+
+### System Architecture
+
+The application follows a **layered architecture** with clear separation of concerns:
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    Presentation Layer                    │
+│  (Views, JavaScript, Stimulus Controllers, Chart.js)    │
+└─────────────────────────────────────────────────────────┘
+                          ↕
+┌─────────────────────────────────────────────────────────┐
+│                    Controller Layer                     │
+│  (Request Handling, Parameter Parsing, Response)       │
+│  + Concerns (Filterable, Sortable, Paginated)           │
+└─────────────────────────────────────────────────────────┘
+                          ↕
+┌─────────────────────────────────────────────────────────┐
+│                    Service Layer                        │
+│  (Business Logic: RevenueCalculator, TimelineBuilder)  │
+└─────────────────────────────────────────────────────────┘
+                          ↕
+┌─────────────────────────────────────────────────────────┐
+│                    Model Layer                          │
+│  (ActiveRecord Models, Validations, Callbacks)          │
+└─────────────────────────────────────────────────────────┘
+                          ↕
+┌─────────────────────────────────────────────────────────┐
+│                    Database Layer                       │
+│  (PostgreSQL - Data Persistence)                        │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Design Patterns Implementation
+
+#### 1. Singleton Pattern
+**Implementation:** `Setting` model
+```ruby
+def self.instance
+  first_or_create! do |setting|
+    setting.pork_unit_price = 60.0
+    setting.chicken_unit_price = 60.0
+    setting.default_delivery_cost = 0.0
+  end
+end
+```
+**Purpose:** Ensures only one settings record exists system-wide
+**Usage:** Accessed via `Setting.instance` throughout the application
+
+#### 2. Service Objects
+**Purpose:** Encapsulate complex business logic outside of controllers/models
+
+**RevenueCalculator Service:**
+- Calculates revenue by product type (Pork, Chicken, Delivery)
+- Provides aggregated revenue calculations
+- Stateless, pure calculation methods
+
+**TimelineBuilder Service:**
+- Transforms order data into timeline format
+- Groups orders by date
+- Returns structured data for Chart.js visualization
+
+**Benefits:**
+- Testable in isolation
+- Reusable across controllers
+- Single Responsibility Principle
+
+#### 3. Controller Concerns
+**Purpose:** Extract reusable controller logic into modules
+
+**Filterable Concern:**
+- Date range parsing and validation
+- Date filtering on ActiveRecord scopes
+- Handles edge cases (invalid dates, nil values)
+
+**Sortable Concern:**
+- Parameter parsing for sort column and direction
+- Validates sortable columns
+- Applies sorting to ActiveRecord scopes
+
+**Paginated Concern:**
+- Handles pagination logic
+- Calculates total pages and records
+- Returns paginated results with metadata
+
+**Benefits:**
+- DRY (Don't Repeat Yourself)
+- Consistent behavior across controllers
+- Easy to test and maintain
+
+#### 4. Callback Pattern
+**Implementation:** ActiveRecord callbacks in models
+
+**Order Model:**
+- `before_create :generate_order_number` - Auto-generates unique order numbers
+- `before_validation :set_defaults` - Sets default values from Settings
+- `before_save :calculate_total` - Calculates total cost automatically
+
+**Benefits:**
+- Automatic data consistency
+- Business rules enforced at model level
+- Reduces controller complexity
+
+### Data Flow
+
+#### Order Creation Flow
+```
+1. User submits form → OrdersController#create
+2. Controller validates parameters → order_params
+3. Order.new(order_params) → Model instantiation
+4. before_validation callback → set_defaults (from Settings)
+5. Validations run → customer_name, dates, quantities
+6. before_create callback → generate_order_number
+7. before_save callback → calculate_total
+8. order.save → Database insert
+9. Redirect with success message
+```
+
+#### Dashboard Data Flow
+```
+1. User visits /admin/dashboard → DashboardController#index
+2. Controller queries orders → Order.all
+3. Filter by date range → where(order_date: start_date..end_date)
+4. Service layer → TimelineBuilder.build(orders, start_date, end_date)
+5. Service returns structured data → { date: count }
+6. Controller calculates metrics → RevenueCalculator methods
+7. View renders → ERB template with Chart.js initialization
+8. JavaScript → Chart.js creates visualizations
+9. User interaction → Click pie chart segment
+10. JavaScript → Opens modal with filtered orders
+```
+
+#### Margin Calculation Flow
+```
+1. User selects date range → MarginController#index
+2. Controller filters orders and costs by date
+3. Revenue calculation → RevenueCalculator service methods
+4. Cost allocation logic:
+   - Calculate product revenue (Pork + Chicken, excluding Delivery)
+   - Calculate revenue shares per product
+   - Allocate all costs proportionally:
+     * Production Cost × revenue_share
+     * Packaging Cost × revenue_share
+     * Bubble Wrap Cost × revenue_share
+     * Moisture Bag Cost × revenue_share
+5. Profit calculation → Revenue - Allocated Costs
+6. Margin calculation → (Profit / Revenue) × 100
+7. View displays → Formatted results with breakdowns
+```
+
+### Frontend Architecture
+
+#### Component Structure
+```
+Layout (application.html.erb)
+├── Sidebar (partial)
+│   ├── Navigation links
+│   └── Active state management
+├── Main Content Area
+│   ├── Banner Image
+│   ├── Page Header
+│   ├── Filter Forms (if applicable)
+│   ├── Statistics Cards
+│   ├── Data Tables
+│   └── Charts (Chart.js)
+└── Notifications (Flash messages)
+```
+
+#### JavaScript Architecture
+
+**Stimulus Controllers:**
+- `status_dropdown_controller.js` - Manages inline status update dropdowns
+- Follows Stimulus conventions (targets, actions)
+- Handles click events and menu visibility
+
+**Chart.js Integration:**
+- Timeline Chart - Line chart for orders over time
+- Pie Chart - Status distribution with click handlers
+- Initialization with Turbo/Hotwire support
+- Event handlers for user interactions
+
+**Chart Initialization Pattern:**
+```javascript
+1. Check DOM ready state
+2. Verify Chart.js library loaded
+3. Verify canvas element exists
+4. Create chart instance
+5. Store reference for cleanup
+6. Register Turbo events for re-initialization
+```
+
+### API Design
+
+#### RESTful Routes
+All routes follow REST conventions:
+
+**Resource Routes:**
+- `GET /admin/orders` - Index (list with filters)
+- `GET /admin/orders/new` - New form
+- `POST /admin/orders` - Create
+- `GET /admin/orders/:id` - Show
+- `GET /admin/orders/:id/edit` - Edit form
+- `PATCH /admin/orders/:id` - Update
+- `DELETE /admin/orders/:id` - Destroy
+
+**Member Routes:**
+- `PATCH /admin/orders/:id/update_status` - Custom status update
+
+**Collection Routes:**
+- `GET /admin/downloads/orders` - Excel export
+- `GET /admin/downloads/costs` - Excel export
+
+#### Response Formats
+- **HTML:** Standard ERB templates for UI
+- **XLSX:** Excel files for data export
+- **JSON:** Used internally for Chart.js data serialization
+
+### Security Considerations
+
+#### Input Validation
+- **Model Level:** ActiveRecord validations on all models
+- **Controller Level:** Strong parameters (`order_params`, `cost_params`)
+- **View Level:** ERB auto-escaping for XSS prevention
+
+#### Data Protection
+- **SQL Injection:** Prevented by ActiveRecord parameterized queries
+- **XSS Attacks:** ERB auto-escaping, sanitized user input
+- **CSRF Protection:** Rails CSRF tokens on all forms
+- **Mass Assignment:** Strong parameters prevent unauthorized attribute updates
+
+#### Authentication & Authorization
+- Currently: No authentication (assumes trusted environment)
+- **Future Enhancement:** Can add Devise or similar gem
+
+### Performance Optimizations
+
+#### Database Queries
+- **Eager Loading:** Uses `includes` where needed to prevent N+1 queries
+- **Scopes:** Reusable query chains (`by_date_range`, `recent`)
+- **Indexes:** Database indexes on frequently queried columns
+- **Pagination:** Limits result sets (10 items per page)
+
+#### Caching Strategy
+- **Asset Caching:** Propshaft handles asset compilation and caching
+- **Database-backed Cache:** Solid Cache adapter for Rails cache
+- **View Caching:** Can be enabled for static content
+
+#### Frontend Performance
+- **Lazy Loading:** Chart.js loaded in `<head>` for early availability
+- **Turbo Navigation:** SPA-like experience without full page reloads
+- **Asset Optimization:** Tailwind CSS purged for production
+
+### Error Handling
+
+#### Model Validation Errors
+- Displayed inline in forms
+- User-friendly error messages
+- Prevents invalid data persistence
+
+#### Controller Error Handling
+- **Date Parsing:** Graceful handling of invalid dates in `Filterable` concern
+- **Record Not Found:** Standard Rails 404 handling
+- **Parameter Errors:** Strong parameters prevent invalid input
+
+#### JavaScript Error Handling
+- **Chart Initialization:** Retry logic if Chart.js not loaded
+- **Canvas Check:** Verifies element exists before rendering
+- **Console Warnings:** Helpful debugging messages
+
+### Data Integrity
+
+#### Database Constraints
+- **Unique Constraints:** `order_number` must be unique
+- **Foreign Keys:** (Not applicable - independent models)
+- **NOT NULL:** Required fields enforced at database level
+
+#### Application-Level Integrity
+- **Order Number Generation:** Ensures uniqueness via database query
+- **Total Calculation:** Automatic via `before_save` callback
+- **Settings Singleton:** Application ensures single record
+
+### Scalability Considerations
+
+#### Current Architecture
+- **Stateless Controllers:** Each request is independent
+- **Service Objects:** Stateless, can be easily cached
+- **Database Queries:** Optimized with proper indexes
+
+#### Horizontal Scaling Potential
+- **Stateless Design:** Can run multiple app servers
+- **Database Connection Pooling:** Configured for concurrent requests
+- **Asset CDN:** Can offload static assets to CDN
+
+#### Future Enhancements
+- **Background Jobs:** For heavy calculations (Sidekiq, Solid Queue)
+- **Caching Layer:** Redis for session and cache storage
+- **Database Replication:** Read replicas for reporting queries
+
+### Testing Strategy
+
+#### Model Tests
+- Validation tests
+- Callback tests
+- Scope tests
+- Association tests (if applicable)
+
+#### Controller Tests
+- Action tests (index, show, create, update, destroy)
+- Parameter filtering tests
+- Redirect tests
+- Flash message tests
+
+#### Service Object Tests
+- Calculation accuracy tests
+- Edge case handling
+- Input validation
+
+#### Integration Tests
+- Full user workflows
+- Form submissions
+- Navigation flows
+
+### Code Organization Principles
+
+#### Separation of Concerns
+- **Models:** Data and business rules
+- **Controllers:** Request handling and coordination
+- **Services:** Complex business logic
+- **Concerns:** Reusable controller logic
+- **Helpers:** View-specific logic
+- **Views:** Presentation only
+
+#### Naming Conventions
+- **Controllers:** Plural, descriptive (`OrdersController`)
+- **Models:** Singular, descriptive (`Order`)
+- **Services:** Descriptive, action-oriented (`RevenueCalculator`)
+- **Concerns:** Descriptive, adjective-like (`Filterable`)
+
+#### File Structure
+```
+app/
+├── controllers/
+│   ├── admin/          # Namespaced controllers
+│   └── concerns/       # Shared controller logic
+├── models/             # ActiveRecord models
+├── services/           # Business logic services
+├── helpers/            # View helpers
+└── views/
+    └── admin/          # Namespaced views
+```
 
 ---
 
@@ -98,7 +455,7 @@ ello-shop-v2/
 - `turbo-rails` - Hotwire Turbo integration
 - `stimulus-rails` - Hotwire Stimulus integration
 - `image_processing` - Image variant processing
-- `caxlsx_rails` - Excel file generation and export
+- `caxlsx_rails` - Excel file generation and export (via `caxlsx` gem)
 
 ---
 
@@ -205,10 +562,14 @@ The application uses a custom color scheme inspired by warm, earthy tones:
 
 ### Design Features
 - Real-time calculations with visual feedback
-- Animated notifications
+- Animated notifications with auto-dismiss
 - Smooth transitions and hover effects
 - Consistent spacing and padding
 - Custom gradients and shadows
+- Interactive charts with click handlers
+- Modal dialogs for detailed views
+- Responsive table layouts
+- Status badges with color coding
 
 ---
 
@@ -383,10 +744,12 @@ rails db:migrate
 ### Order Management
 - ✅ Create, read, update, delete orders
 - ✅ Auto-generated order numbers (format: `ELYYYYMMDD-###`)
-- ✅ Status tracking workflow
-- ✅ Real-time total calculation
-- ✅ Date and status filtering
+- ✅ Interactive status tracking with clickable badges
+- ✅ Real-time total calculation on order form
+- ✅ Advanced filtering by date range and status
+- ✅ Sortable table columns (order number, date, customer, total, status)
 - ✅ Pagination (10 orders per page)
+- ✅ Quick status updates via inline dropdowns
 - ✅ Excel export with formatted data
 
 ### Cost Tracking
@@ -397,17 +760,24 @@ rails db:migrate
 - ✅ Excel export with category breakdown
 
 ### Profit & Loss Analysis
-- ✅ Revenue calculation by product type
-- ✅ Cost breakdown by category
-- ✅ Margin percentage calculations
-- ✅ Product-specific profit analysis
-- ✅ Overall summary
+- ✅ Revenue calculation by product type (Pork, Chicken, Delivery)
+- ✅ Comprehensive cost allocation to products based on revenue share
+- ✅ All cost categories allocated (Production, Packaging, Bubble Wrap, Moisture Bag)
+- ✅ Accurate margin percentage calculations
+- ✅ Product-specific profit analysis with detailed cost breakdown
+- ✅ Period-based and all-time summaries
+- ✅ Visual cost allocation breakdown per product
 
 ### Dashboard
-- ✅ Order status timeline graph
-- ✅ Statistics cards
-- ✅ Date range filtering
-- ✅ Chart.js visualization
+- ✅ **Timeline Chart:** Orders by date (line chart showing total orders per day)
+- ✅ **Status Distribution Pie Chart:** Interactive pie chart showing order status breakdown
+- ✅ **Clickable Charts:** Click pie chart segments to view orders by status in modal
+- ✅ **Revenue Metrics:** Total revenue, product-specific revenue, and delivery revenue
+- ✅ **Sales Metrics:** Total products sold, separated by Pork and Chicken
+- ✅ **Cost Metrics:** Total costs with breakdown by category
+- ✅ **Order Statistics:** Status counts with visual cards
+- ✅ **Date Range Filtering:** Filter dashboard data by date range
+- ✅ **Chart.js Integration:** Professional data visualization with Turbo/Hotwire support
 
 ### Settings
 - ✅ Default price configuration
@@ -415,10 +785,11 @@ rails db:migrate
 - ✅ Pre-fill prices in new orders
 
 ### Data Export
-- ✅ Excel export for orders (all order details with summary)
-- ✅ Excel export for costs (with category breakdown)
-- ✅ Formatted Excel files with custom styling
-- ✅ Download links in sidebar navigation
+- ✅ Excel export for orders (all order details with formatted styling)
+- ✅ Excel export for costs (with category breakdown and summaries)
+- ✅ Formatted Excel files with custom headers, colors, and column widths
+- ✅ Download links in sidebar "Downloads" menu
+- ✅ Automatic file naming with current date
 
 ---
 
@@ -450,6 +821,32 @@ rails db:migrate
 
 ---
 
+## 🆕 Recent Improvements
+
+### Enhanced Dashboard
+- **Timeline Chart:** Now displays total orders by date (based on `order_date` field) instead of status breakdown
+- **Pie Chart:** Interactive status distribution chart with clickable segments
+- **Modal Views:** Click any pie chart segment to view filtered orders in a detailed modal
+- **Comprehensive Metrics:** Revenue, sales quantities, and costs displayed with product breakdowns
+
+### Improved Margin Calculations
+- **Accurate Cost Allocation:** All costs (Production, Packaging, Bubble Wrap, Moisture Bag) are now properly allocated to products
+- **Revenue-Based Allocation:** Costs allocated proportionally based on product revenue share
+- **Detailed Breakdowns:** Visual cost allocation breakdown showing how each cost category is distributed
+- **Better Logic:** Fixed allocation base to use product revenue (excluding delivery) for accurate calculations
+
+### Enhanced Order Management
+- **Interactive Status Updates:** Click status badges directly in the table to update order status
+- **Sortable Columns:** Click table headers to sort by order number, date, customer, total, or status
+- **Better Filtering:** Improved date range and status filtering with preserved parameters
+- **Status Cards:** Visual status count cards at the top of orders page
+
+### Code Quality Improvements
+- **Service Objects:** Extracted business logic into reusable services (`RevenueCalculator`, `TimelineBuilder`)
+- **Controller Concerns:** Reusable filtering, sorting, and pagination logic
+- **Better Organization:** Consistent naming conventions and file structure
+- **Improved Maintainability:** Cleaner code with better separation of concerns
+
 ## 📝 Additional Notes
 
 ### Background Image
@@ -460,23 +857,48 @@ Place `NewBanner.png` in `app/assets/images/` for the header banner.
 
 ### Excel Export Configuration
 
-The application uses `caxlsx_rails` for Excel file generation. The MIME type for `.xlsx` is automatically registered via `config/initializers/mime_types.rb` and `config/initializers/caxlsx.rb`.
+The application uses `caxlsx_rails` (via `caxlsx` gem) for Excel file generation. The MIME type for `.xlsx` is automatically registered via `config/initializers/mime_types.rb` and `config/initializers/caxlsx.rb`.
 
 **Export Features:**
-- Orders export includes: order details, customer info, quantities, prices, totals, status, and delivery channel
-- Costs export includes: expense date, category, amount, description, and category summary
-- Both exports include formatted headers, custom styling, and summary rows
+- **Orders Export:** Includes order number, dates, customer info, quantities, prices, totals, status, delivery channel, and formatted styling
+- **Costs Export:** Includes expense date, category, amount, description, and category summary with totals
+- Both exports include formatted headers, custom colors, auto-sized columns, and summary rows
 
 **Accessing Exports:**
 - Navigate to the sidebar and click "Downloads" section
-- Click "Orders" to download all orders as Excel
-- Click "Costs" to download all costs as Excel
+- Click "Orders" to download all orders as Excel (`.xlsx` format)
+- Click "Costs" to download all costs as Excel (`.xlsx` format)
+- Files are automatically named with current date (e.g., `orders_20260126.xlsx`)
+
+### Interactive Charts
+
+The dashboard features two interactive charts powered by Chart.js:
+
+**Timeline Chart (Line Chart):**
+- Displays total orders per date based on `order_date` field
+- Shows trend over time with smooth line visualization
+- Responsive design with hover tooltips
+
+**Status Distribution Pie Chart:**
+- Visual breakdown of orders by status (Pending, Preparing, Ready, Delivered, Cancelled)
+- Click any segment to view detailed order list in modal
+- Color-coded segments matching status badge colors
+- Shows count and percentage in tooltips
+
+**Chart Features:**
+- Automatic initialization on page load
+- Turbo/Hotwire navigation support
+- Responsive design
+- Custom styling matching application theme
 
 ### Customization
 - Colors can be adjusted in `app/assets/stylesheets/application.tailwind.css`
 - Layout components in `app/views/layouts/`
 - Form partials in respective view directories
 - Excel export templates in `app/controllers/admin/downloads_controller.rb`
+- Chart configurations in dashboard view JavaScript
+- Service objects for business logic in `app/services/`
+- Controller concerns for reusable logic in `app/controllers/concerns/`
 
 ---
 

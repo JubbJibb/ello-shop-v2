@@ -38,5 +38,14 @@ class Admin::DashboardController < ApplicationController
     @packaging_cost = Cost.where(category: 'packaging_cost').sum(:amount)
     @bubble_wrap_cost = Cost.where(category: 'bubble_wrap_cost').sum(:amount)
     @moisture_bag_cost = Cost.where(category: 'moisture_bag_cost').sum(:amount)
+
+    # Group orders by status for pie chart interaction
+    @orders_by_status = {
+      pending: @orders.where(status: :pending).order(created_at: :desc),
+      preparing: @orders.where(status: :preparing).order(created_at: :desc),
+      ready: @orders.where(status: :ready).order(created_at: :desc),
+      delivered: @orders.where(status: :delivered).order(created_at: :desc),
+      cancelled: @orders.where(status: :cancelled).order(created_at: :desc)
+    }
   end
 end

@@ -284,6 +284,41 @@
         <div class="relative" style="height: 400px;">
           <canvas id="statusPieChart"></canvas>
         </div>
+        <p class="text-xs text-center text-[#bf9a73] mt-4">Click on a segment to view orders</p>
+      </div>
+    </div>
+
+    <!-- Modal for Order List -->
+    <div id="orderModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeOrderModal()"></div>
+
+        <!-- Modal panel -->
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-5xl sm:w-full border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+          <div class="bg-white px-6 py-4 border-b-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="rounded-xl p-2" style="background-color: #523519;">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+                <h3 id="modalTitle" class="text-xl font-bold text-[#523519]">Orders</h3>
+              </div>
+              <button onclick="closeOrderModal()" class="text-[#bf9a73] hover:text-[#523519] transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="px-6 py-4 max-h-[70vh] overflow-y-auto">
+            <div id="orderListContent">
+              <!-- Orders will be inserted here -->
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -443,6 +478,24 @@
 <script>
   let statusPieChart = null;
 
+  // Status to label mapping (global scope)
+  const statusLabelMap = {
+    'pending': 'Pending',
+    'preparing': 'Preparing',
+    'ready': 'Ready',
+    'delivered': 'Delivered',
+    'cancelled': 'Cancelled'
+  };
+
+  // Orders data by status (global scope)
+  const ordersByStatus = {
+    pending: <%= @orders_by_status[:pending].map { |o| { id: o.id, order_number: o.order_number, customer_name: o.customer_name, customer_address: o.customer_address, delivery_date: o.delivery_date&.strftime('%d/%m/%Y'), pork_quantity: o.pork_quantity || 0, chicken_quantity: o.chicken_quantity || 0, total_cost: o.total_cost || 0, status: o.status } }.to_json.html_safe %>,
+    preparing: <%= @orders_by_status[:preparing].map { |o| { id: o.id, order_number: o.order_number, customer_name: o.customer_name, customer_address: o.customer_address, delivery_date: o.delivery_date&.strftime('%d/%m/%Y'), pork_quantity: o.pork_quantity || 0, chicken_quantity: o.chicken_quantity || 0, total_cost: o.total_cost || 0, status: o.status } }.to_json.html_safe %>,
+    ready: <%= @orders_by_status[:ready].map { |o| { id: o.id, order_number: o.order_number, customer_name: o.customer_name, customer_address: o.customer_address, delivery_date: o.delivery_date&.strftime('%d/%m/%Y'), pork_quantity: o.pork_quantity || 0, chicken_quantity: o.chicken_quantity || 0, total_cost: o.total_cost || 0, status: o.status } }.to_json.html_safe %>,
+    delivered: <%= @orders_by_status[:delivered].map { |o| { id: o.id, order_number: o.order_number, customer_name: o.customer_name, customer_address: o.customer_address, delivery_date: o.delivery_date&.strftime('%d/%m/%Y'), pork_quantity: o.pork_quantity || 0, chicken_quantity: o.chicken_quantity || 0, total_cost: o.total_cost || 0, status: o.status } }.to_json.html_safe %>,
+    cancelled: <%= @orders_by_status[:cancelled].map { |o| { id: o.id, order_number: o.order_number, customer_name: o.customer_name, customer_address: o.customer_address, delivery_date: o.delivery_date&.strftime('%d/%m/%Y'), pork_quantity: o.pork_quantity || 0, chicken_quantity: o.chicken_quantity || 0, total_cost: o.total_cost || 0, status: o.status } }.to_json.html_safe %>
+  };
+
   function initializePieChart() {
     // Destroy existing chart if it exists
     if (statusPieChart) {
@@ -538,6 +591,18 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        onClick: (event, elements) => {
+          if (elements.length > 0) {
+            const element = elements[0];
+            const index = element.index;
+            const clickedLabel = labels[index].toLowerCase();
+            const statusKey = Object.keys(statusLabelMap).find(key => statusLabelMap[key] === labels[index]);
+            
+            if (statusKey && ordersByStatus[statusKey]) {
+              showOrdersModal(statusKey, labels[index], ordersByStatus[statusKey]);
+            }
+          }
+        },
         plugins: {
           legend: {
             position: 'bottom',
@@ -591,4 +656,87 @@
   // Reinitialize on Turbo navigation (for Hotwire/Turbo)
   document.addEventListener('turbo:load', initializePieChart);
   document.addEventListener('turbo:render', initializePieChart);
+
+  // Modal functions
+  function showOrdersModal(statusKey, statusLabel, orders) {
+    const modal = document.getElementById('orderModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const orderListContent = document.getElementById('orderListContent');
+
+    modalTitle.textContent = statusLabel + ' Orders (' + orders.length + ')';
+    modal.classList.remove('hidden');
+
+    if (orders.length === 0) {
+      orderListContent.innerHTML = '<p class="text-center text-[#bf9a73] py-8">No orders found for this status.</p>';
+      return;
+    }
+
+    // Format currency helper
+    function formatCurrency(amount) {
+      return parseFloat(amount).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    }
+
+    // Status badge colors
+    const statusColors = {
+      'pending': 'bg-yellow-100 text-yellow-700 border-yellow-200',
+      'preparing': 'bg-sky-100 text-sky-700 border-sky-200',
+      'ready': 'bg-orange-200 text-orange-500 border-orange-300',
+      'delivered': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      'cancelled': 'bg-gray-100 text-gray-700 border-gray-200'
+    };
+
+    let html = '<div class="space-y-3">';
+    orders.forEach(order => {
+      html += `
+        <div class="bg-white rounded-lg border-2 border-[#d5b899] p-4 hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="text-sm font-bold text-[#bf9a73] font-mono">${order.order_number || 'N/A'}</span>
+                <span class="px-2 py-1 rounded-full text-xs font-semibold border ${statusColors[order.status] || 'bg-gray-100 text-gray-700 border-gray-200'}">
+                  ${statusLabelMap[order.status] || order.status}
+                </span>
+              </div>
+              <div class="text-sm font-semibold text-[#365314] mb-1">${order.customer_name || 'N/A'}</div>
+              <div class="text-xs text-[#bf9a73]">${order.customer_address || 'No address'}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-[#365314]">฿${formatCurrency(order.total_cost)}</div>
+              <div class="text-xs text-[#bf9a73]">${order.delivery_date || 'N/A'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 pt-3 border-t border-[#d5b899]">
+            <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-200 text-red-900 border border-[#d5b899]">
+              <span class="text-sm font-semibold">${order.pork_quantity}</span>
+              <span class="text-xs">🥓</span>
+            </div>
+            <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-lime-100 text-lime-900 border border-[#d5b899]">
+              <span class="text-sm font-semibold">${order.chicken_quantity}</span>
+              <span class="text-xs">🍗</span>
+            </div>
+            <div class="ml-auto">
+              <a href="/admin/orders/${order.id}" class="text-xs px-3 py-1 bg-[#7d634a] hover:bg-[#f5ae69] text-white font-semibold rounded-lg transition-colors">
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+
+    orderListContent.innerHTML = html;
+  }
+
+  function closeOrderModal() {
+    const modal = document.getElementById('orderModal');
+    modal.classList.add('hidden');
+  }
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeOrderModal();
+    }
+  });
 </script>
