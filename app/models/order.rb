@@ -37,8 +37,8 @@ class Order < ApplicationRecord
   end
 
   def calculate_total
-    pork_total = (pork_quantity || 0) * 25.0
-    chicken_total = (chicken_quantity || 0) * 25.0
+    pork_total = (pork_quantity || 0) * 60.0
+    chicken_total = (chicken_quantity || 0) * 60.0
     self.total_cost = pork_total + chicken_total
   end
 
