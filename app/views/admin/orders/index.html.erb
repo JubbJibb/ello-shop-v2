@@ -27,6 +27,53 @@
   </div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-4">
+    <!-- Filter Section -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <%= form_with url: admin_orders_path, method: :get, local: true, class: "space-y-4" do |form| %>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="rounded-xl p-3" style="background-color: #523519;">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-[#523519]">Filter Orders</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div>
+            <%= form.label :start_date, "Start Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <%= form.date_field :start_date, value: @start_date, class: "w-full px-4 py-3 border-2 border-[#d5b899] rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+          </div>
+          
+          <div>
+            <%= form.label :end_date, "End Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <%= form.date_field :end_date, value: @end_date, class: "w-full px-4 py-3 border-2 border-[#d5b899] rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+          </div>
+          
+          <div>
+            <%= form.label :status, "Status", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <%= form.select :status, 
+                options_for_select([
+                  ['All Statuses', ''],
+                  ['Pending', 'pending'],
+                  ['Preparing', 'preparing'],
+                  ['Ready', 'ready'],
+                  ['Delivered', 'delivered'],
+                  ['Cancelled', 'cancelled']
+                ], @status_filter),
+                {},
+                { class: "w-full px-4 py-3 border-2 border-[#d5b899] rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" } %>
+          </div>
+          
+          <div class="flex items-end gap-2">
+            <%= form.submit "Apply Filter", class: "flex-1 px-6 py-3 bg-[#7d634a] hover:bg-[#f5ae69] text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer" %>
+            <%= link_to admin_orders_path, class: "px-6 py-3 border-2 border-[#d5b899] text-[#bf9a73] hover:bg-[#f5ae69] hover:border-[#f5ae69] rounded-xl font-semibold transition-all duration-200" do %>
+              Clear
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
 
     <!-- Modern Stats Cards with Warm Brown Theme -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -35,7 +82,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
-            <p class="text-3xl font-bold text-[#365314]"><%= @orders.count %></p>
+            <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.count %></p>
             <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
           </div>
           <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
@@ -51,7 +98,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Preparing</p>
-            <p class="text-3xl font-bold text-[#d5b899]"><%= @orders.where(status: 'preparing').count %></p>
+            <p class="text-3xl font-bold text-[#d5b899]"><%= @all_orders.where(status: 'preparing').count %></p>
             <p class="text-xs text-[#bf9a73] mt-1 opacity-70">In progress</p>
           </div>
           <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
@@ -67,7 +114,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Delivered</p>
-            <p class="text-3xl font-bold text-[#365314]"><%= @orders.where(status: 'delivered').count %></p>
+            <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.where(status: 'delivered').count %></p>
             <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Completed</p>
           </div>
           <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
@@ -83,7 +130,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Revenue</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@orders.sum(:total_cost) || 0) %></p>
+            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@all_orders.sum(:total_cost) || 0) %></p>
             <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Total sales</p>
           </div>
           <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
@@ -100,17 +147,17 @@
     <!-- Modern Orders Table -->
     <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-[#E8DDD0]">
+        <table class="w-full divide-y divide-[#E8DDD0] table-fixed">
           <thead class="bg-gradient-to-r from-[#ecfccb] to-[#d5b899]">
             <tr>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Order #</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Date</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Customer</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Pork</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Chicken</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Total</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Status</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Actions</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[12%]">Order #</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[8%]">Date</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[20%]">Customer</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[8%]">Pork</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[8%]">Chicken</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[10%]">Total</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[12%]">Status</th>
+              <th scope="col" class="px-4 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider w-[12%]">Actions</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-[#ecfccb]">
@@ -123,9 +170,9 @@
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="text-sm text-[#365314]"><%= order.delivery_date&.strftime('%d/%m/%Y') || 'N/A' %></div>
                   </td>
-                  <td class="px-6 py-4">
-                    <div class="text-sm font-semibold text-[#365314]"><%= order.customer_name %></div>
-                    <div class="text-xs text-[#bf9a73] mt-0.5 truncate max-w-xs"><%= truncate(order.customer_address || 'No address', length: 30) %></div>
+                  <td class="px-6 py-4 max-w-[200px]">
+                    <div class="text-sm font-semibold text-[#365314] truncate" title="<%= order.customer_name %>"><%= order.customer_name %></div>
+                    <div class="text-xs text-[#bf9a73] mt-0.5 truncate" title="<%= order.customer_address || 'No address' %>"><%= truncate(order.customer_address || 'No address', length: 25) %></div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-200 text-red-900 border border-[#d5b899]">
@@ -224,6 +271,103 @@
           </tbody>
         </table>
       </div>
+      
+      <!-- Pagination -->
+      <% if @total_pages > 1 %>
+        <div class="bg-white px-6 py-4 border-t border-[#d5b899] flex items-center justify-between">
+          <div class="flex items-center gap-2 text-sm text-[#365314]">
+            <span class="font-medium">
+              Showing <%= (@page - 1) * @per_page + 1 %> to <%= [@page * @per_page, @total_orders].min %> of <%= @total_orders %> orders
+            </span>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <% 
+              # Build filter params for pagination links
+              filter_params = {}
+              filter_params[:start_date] = @start_date if @start_date
+              filter_params[:end_date] = @end_date if @end_date
+              filter_params[:status] = @status_filter if @status_filter.present?
+            %>
+            
+            <!-- Previous Button -->
+            <% if @page > 1 %>
+              <%= link_to admin_orders_path(filter_params.merge(page: @page - 1)), 
+                  class: "px-4 py-2 bg-[#7d634a] hover:bg-[#f5ae69] text-white rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2" do %>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Previous
+              <% end %>
+            <% else %>
+              <span class="px-4 py-2 bg-gray-300 text-gray-500 rounded-lg font-semibold cursor-not-allowed flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Previous
+              </span>
+            <% end %>
+            
+            <!-- Page Numbers -->
+            <div class="flex items-center gap-1">
+              <% start_page = [@page - 2, 1].max %>
+              <% end_page = [start_page + 4, @total_pages].min %>
+              <% start_page = [end_page - 4, 1].max if end_page - start_page < 4 %>
+              
+              <% if start_page > 1 %>
+                <%= link_to admin_orders_path(filter_params.merge(page: 1)), 
+                    class: "px-3 py-2 text-[#365314] hover:bg-[#f5ae69] rounded-lg font-medium transition-all duration-200" do %>
+                  1
+                <% end %>
+                <% if start_page > 2 %>
+                  <span class="px-2 text-[#bf9a73]">...</span>
+                <% end %>
+              <% end %>
+              
+              <% (start_page..end_page).each do |page_num| %>
+                <% if page_num == @page %>
+                  <span class="px-3 py-2 bg-[#7d634a] text-white rounded-lg font-bold">
+                    <%= page_num %>
+                  </span>
+                <% else %>
+                  <%= link_to admin_orders_path(filter_params.merge(page: page_num)), 
+                      class: "px-3 py-2 text-[#365314] hover:bg-[#f5ae69] rounded-lg font-medium transition-all duration-200" do %>
+                    <%= page_num %>
+                  <% end %>
+                <% end %>
+              <% end %>
+              
+              <% if end_page < @total_pages %>
+                <% if end_page < @total_pages - 1 %>
+                  <span class="px-2 text-[#bf9a73]">...</span>
+                <% end %>
+                <%= link_to admin_orders_path(filter_params.merge(page: @total_pages)), 
+                    class: "px-3 py-2 text-[#365314] hover:bg-[#f5ae69] rounded-lg font-medium transition-all duration-200" do %>
+                  <%= @total_pages %>
+                <% end %>
+              <% end %>
+            </div>
+            
+            <!-- Next Button -->
+            <% if @page < @total_pages %>
+              <%= link_to admin_orders_path(filter_params.merge(page: @page + 1)), 
+                  class: "px-4 py-2 bg-[#7d634a] hover:bg-[#f5ae69] text-white rounded-lg font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center gap-2" do %>
+                Next
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              <% end %>
+            <% else %>
+              <span class="px-4 py-2 bg-gray-300 text-gray-500 rounded-lg font-semibold cursor-not-allowed flex items-center gap-2">
+                Next
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+              </span>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>
