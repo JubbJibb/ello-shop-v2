@@ -1,6 +1,10 @@
 Rails.application.routes.draw do
   namespace :admin do
-    resources :orders
+    resources :orders do
+      member do
+        patch :update_status
+      end
+    end
     resources :costs
     resource :setting, only: [:show, :edit, :update]
     get 'dashboard', to: 'dashboards#index', as: 'dashboard'

@@ -480,6 +480,396 @@ The application uses `caxlsx_rails` for Excel file generation. The MIME type for
 
 ---
 
+## 🚀 Production Deployment
+
+This application uses **Kamal** for Docker-based deployment. Kamal simplifies deploying Rails applications to any server with Docker support.
+
+### Prerequisites
+
+Before deploying, ensure you have:
+
+1. **Production Server** with:
+   - Docker installed
+   - SSH access configured
+   - At least 2GB RAM
+   - PostgreSQL 14+ (or use Kamal accessory)
+
+2. **Local Machine** with:
+   - Ruby 4.0.1
+   - Kamal gem installed (`gem install kamal`)
+   - SSH key access to production server
+   - Docker (for building images locally, optional)
+
+3. **Domain Name** (optional, for SSL)
+
+### Step 1: Configure Deployment
+
+#### 1.1 Update `config/deploy.yml`
+
+Edit `config/deploy.yml` with your server details:
+
+```yaml
+servers:
+  web:
+    - your-server-ip-or-domain  # Replace with your server IP
+
+# For SSL with Let's Encrypt
+proxy:
+  ssl: true
+  host: your-domain.com  # Your domain name
+
+# For Docker registry (choose one):
+# Option 1: Local registry (for same server)
+registry:
+  server: localhost:5555
+
+# Option 2: Docker Hub
+registry:
+  server: docker.io
+  username: your-dockerhub-username
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Option 3: GitHub Container Registry
+registry:
+  server: ghcr.io
+  username: your-github-username
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+```
+
+#### 1.2 Configure Database
+
+**Option A: External PostgreSQL Server**
+
+```yaml
+env:
+  clear:
+    DB_HOST: your-db-server-ip
+    DB_USERNAME: your-db-user
+  secret:
+    - DB_PASSWORD
+```
+
+**Option B: Use Kamal Accessory (Recommended for small deployments)**
+
+Uncomment and configure the database accessory in `config/deploy.yml`:
+
+```yaml
+accessories:
+  db:
+    image: postgres:16
+    host: your-server-ip
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_DB: ello_shop_v2_production
+        POSTGRES_USER: ello_shop_v2
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+```
+
+#### 1.3 Set Up Secrets
+
+Create `.kamal/secrets` file (add to `.gitignore`):
+
+```bash
+mkdir -p .kamal
+touch .kamal/secrets
+chmod 600 .kamal/secrets
+```
+
+Add your secrets to `.kamal/secrets`:
+
+```bash
+RAILS_MASTER_KEY=your_master_key_from_config/master.key
+KAMAL_REGISTRY_PASSWORD=your_registry_password  # If using authenticated registry
+DB_PASSWORD=your_database_password  # If using external DB
+POSTGRES_PASSWORD=your_postgres_password  # If using Kamal accessory
+```
+
+**Important:** Never commit `.kamal/secrets` to version control!
+
+### Step 2: Server Setup
+
+#### 2.1 Install Docker on Server
+
+```bash
+# On Ubuntu/Debian
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+
+# Start Docker
+sudo systemctl start docker
+sudo systemctl enable docker
+```
+
+#### 2.2 Configure SSH Access
+
+Ensure you can SSH into your server without password:
+
+```bash
+# Copy your SSH key to server
+ssh-copy-id user@your-server-ip
+
+# Test connection
+ssh user@your-server-ip
+```
+
+#### 2.3 Set Up Local Registry (if using local registry)
+
+On your server:
+
+```bash
+docker run -d -p 5555:5000 --restart=always --name registry registry:2
+```
+
+### Step 3: Production Environment Configuration
+
+#### 3.1 Update `config/environments/production.rb`
+
+Uncomment SSL settings if using a proxy:
+
+```ruby
+config.assume_ssl = true
+config.force_ssl = true
+```
+
+#### 3.2 Update Action Mailer Host
+
+In `config/environments/production.rb`:
+
+```ruby
+config.action_mailer.default_url_options = { host: "your-domain.com" }
+```
+
+### Step 4: Deploy Application
+
+#### 4.1 First-Time Deployment
+
+```bash
+# Build and deploy
+kamal setup
+
+# This will:
+# - Build Docker image
+# - Push to registry
+# - Create database (if using accessory)
+# - Run migrations
+# - Start application
+```
+
+#### 4.2 Subsequent Deployments
+
+```bash
+# Deploy new version
+kamal deploy
+
+# Or with specific version
+kamal deploy --version=1.2.3
+```
+
+#### 4.3 Useful Kamal Commands
+
+```bash
+# View logs
+kamal app logs -f
+
+# Access Rails console
+kamal app exec --interactive --reuse "bin/rails console"
+
+# Run database migrations
+kamal app exec "bin/rails db:migrate"
+
+# Access shell
+kamal app exec --interactive --reuse "bash"
+
+# Check application status
+kamal app details
+
+# Rollback to previous version
+kamal rollback
+
+# Stop application
+kamal app stop
+
+# Start application
+kamal app start
+
+# Restart application
+kamal app restart
+```
+
+### Step 5: Post-Deployment Tasks
+
+#### 5.1 Initialize Settings
+
+```bash
+kamal app exec "bin/rails runner 'Setting.instance'"
+```
+
+#### 5.2 Verify Deployment
+
+1. Check application health:
+   ```bash
+   curl http://your-server-ip/up
+   ```
+
+2. Access application:
+   - Without domain: `http://your-server-ip`
+   - With domain: `https://your-domain.com`
+
+#### 5.3 Set Up Monitoring (Optional)
+
+Consider setting up:
+- **Health checks:** `/up` endpoint
+- **Log monitoring:** `kamal app logs`
+- **Error tracking:** Sentry, Rollbar, etc.
+- **Uptime monitoring:** UptimeRobot, Pingdom, etc.
+
+### Step 6: Database Management
+
+#### 6.1 Run Migrations
+
+```bash
+kamal app exec "bin/rails db:migrate"
+```
+
+#### 6.2 Database Console
+
+```bash
+kamal app exec --interactive --reuse "bin/rails dbconsole --include-password"
+```
+
+#### 6.3 Backup Database
+
+```bash
+# If using Kamal accessory
+kamal accessory exec db "pg_dump -U ello_shop_v2 ello_shop_v2_production > /tmp/backup.sql"
+
+# Copy backup locally
+kamal accessory exec db "cat /tmp/backup.sql" > backup_$(date +%Y%m%d).sql
+```
+
+### Troubleshooting
+
+#### Application Won't Start
+
+```bash
+# Check logs
+kamal app logs
+
+# Check container status
+kamal app details
+
+# Restart application
+kamal app restart
+```
+
+#### Database Connection Issues
+
+```bash
+# Verify database is running (if using accessory)
+kamal accessory details db
+
+# Check database connection
+kamal app exec "bin/rails runner 'ActiveRecord::Base.connection'"
+```
+
+#### SSL Certificate Issues
+
+If using Let's Encrypt:
+- Ensure domain DNS points to server IP
+- Check proxy logs: `kamal proxy logs`
+- Verify SSL configuration in `config/deploy.yml`
+
+#### Asset Issues
+
+```bash
+# Recompile assets
+kamal app exec "bin/rails assets:precompile"
+
+# Clear asset cache
+kamal app exec "bin/rails tmp:clear"
+```
+
+### Production Checklist
+
+Before going live, ensure:
+
+- [ ] All environment variables are set
+- [ ] Database is configured and accessible
+- [ ] SSL certificate is installed (if using HTTPS)
+- [ ] Settings are initialized
+- [ ] Database migrations are run
+- [ ] Application is accessible
+- [ ] Health check endpoint works (`/up`)
+- [ ] Logs are being monitored
+- [ ] Backup strategy is in place
+- [ ] Domain DNS is configured (if using custom domain)
+
+### Scaling
+
+To scale horizontally:
+
+1. Add more servers to `config/deploy.yml`:
+   ```yaml
+   servers:
+     web:
+       - server1.example.com
+       - server2.example.com
+   ```
+
+2. Use a load balancer (nginx, HAProxy, etc.)
+
+3. Split job processing:
+   ```yaml
+   servers:
+     web:
+       - server1.example.com
+     job:
+       hosts:
+         - server2.example.com
+       cmd: bin/jobs
+   ```
+
+### Security Best Practices
+
+1. **Keep secrets secure:**
+   - Never commit `.kamal/secrets`
+   - Use environment variables for sensitive data
+   - Rotate secrets regularly
+
+2. **Update regularly:**
+   - Keep Docker images updated
+   - Update gems: `bundle update`
+   - Update system packages on server
+
+3. **Monitor access:**
+   - Use SSH keys (disable password auth)
+   - Configure firewall rules
+   - Enable fail2ban
+
+4. **Backup regularly:**
+   - Database backups
+   - Application data backups
+   - Configuration backups
+
+### Alternative Deployment Options
+
+If Kamal doesn't fit your needs, consider:
+
+- **Heroku:** `git push heroku main`
+- **Railway:** Connect GitHub repo
+- **Render:** Connect GitHub repo
+- **DigitalOcean App Platform:** Connect GitHub repo
+- **AWS Elastic Beanstalk:** Use EB CLI
+- **Docker Compose:** Manual Docker deployment
+
+---
+
 ## 📄 License
 
 [Add your license information here]

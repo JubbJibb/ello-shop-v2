@@ -7,6 +7,15 @@ class Admin::OrdersController < ApplicationController
       @end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : nil
       @status_filter = params[:status].presence
       
+      # Get sorting parameters
+      @sort_by = params[:sort_by].presence || 'created_at'
+      @sort_direction = params[:sort_direction].presence || 'desc'
+      
+      # Validate sort parameters
+      valid_sort_columns = ['order_number', 'created_at', 'delivery_date', 'customer_name', 'total_cost', 'status']
+      @sort_by = 'created_at' unless valid_sort_columns.include?(@sort_by)
+      @sort_direction = 'desc' unless ['asc', 'desc'].include?(@sort_direction)
+      
       # Build base query with filters
       @orders_query = Order.all
       
@@ -24,6 +33,9 @@ class Admin::OrdersController < ApplicationController
         @orders_query = @orders_query.where(status: @status_filter)
       end
       
+      # Apply sorting
+      @orders_query = @orders_query.order("#{@sort_by} #{@sort_direction}")
+      
       # Get total count for pagination
       @total_orders = @orders_query.count
       
@@ -36,7 +48,7 @@ class Admin::OrdersController < ApplicationController
       @page = @total_pages if @page > @total_pages
       
       offset = (@page - 1) * @per_page
-      @orders = @orders_query.order(created_at: :desc).limit(@per_page).offset(offset)
+      @orders = @orders_query.limit(@per_page).offset(offset)
       
       # For stats cards (unfiltered)
       @all_orders = Order.all
@@ -74,6 +86,26 @@ class Admin::OrdersController < ApplicationController
         redirect_to admin_orders_path, notice: 'Order updated successfully! ✅'
       else
         render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def update_status
+      @order = Order.find(params[:id])
+      new_status = params[:status]
+      
+      if Order.statuses.keys.include?(new_status) && @order.update(status: new_status)
+        # Preserve filter and sort parameters from the request
+        redirect_params = {}
+        redirect_params[:start_date] = params[:start_date] if params[:start_date].present?
+        redirect_params[:end_date] = params[:end_date] if params[:end_date].present?
+        redirect_params[:status] = params[:status_filter] if params[:status_filter].present?
+        redirect_params[:page] = params[:page] if params[:page].present?
+        redirect_params[:sort_by] = params[:sort_by] if params[:sort_by].present?
+        redirect_params[:sort_direction] = params[:sort_direction] if params[:sort_direction].present?
+        
+        redirect_to admin_orders_path(redirect_params), notice: "Order status updated to #{new_status.humanize}! ✅"
+      else
+        redirect_to admin_orders_path, alert: 'Failed to update order status.'
       end
     end
   

@@ -75,24 +75,24 @@
       <% end %>
     </div>
 
-    <!-- Modern Stats Cards with Warm Brown Theme -->
+    <!-- Modern Stats Cards with Warm Brown Theme - Count by Status -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <!-- Total Orders Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <!-- Pending Card -->
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-yellow-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #FEF9E7 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
-        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Pending</p>
         <div class="mt-auto">
-          <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.count %></p>
-          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
+          <p class="text-3xl font-bold text-yellow-700"><%= @all_orders.where(status: 'pending').count %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Awaiting</p>
         </div>
       </div>
 
       <!-- Preparing Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-sky-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
@@ -100,13 +100,27 @@
         </div>
         <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Preparing</p>
         <div class="mt-auto">
-          <p class="text-3xl font-bold text-[#d5b899]"><%= @all_orders.where(status: 'preparing').count %></p>
+          <p class="text-3xl font-bold text-sky-700"><%= @all_orders.where(status: 'preparing').count %></p>
           <p class="text-xs text-[#bf9a73] mt-1 opacity-70">In progress</p>
         </div>
       </div>
 
+      <!-- Ready Card -->
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-orange-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #FFF4E6 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Ready</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-orange-500"><%= @all_orders.where(status: 'ready').count %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Ready to deliver</p>
+        </div>
+      </div>
+
       <!-- Delivered Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-emerald-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -114,22 +128,8 @@
         </div>
         <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Delivered</p>
         <div class="mt-auto">
-          <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.where(status: 'delivered').count %></p>
+          <p class="text-3xl font-bold text-emerald-700"><%= @all_orders.where(status: 'delivered').count %></p>
           <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Completed</p>
-        </div>
-      </div>
-
-      <!-- Revenue Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-        </div>
-        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Revenue</p>
-        <div class="mt-auto">
-          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@all_orders.sum(:total_cost) || 0) %></p>
-          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Total sales</p>
         </div>
       </div>
     </div>
@@ -142,13 +142,20 @@
         <table class="w-full divide-y divide-[#E8DDD0]">
           <thead class="bg-gradient-to-r from-[#ecfccb] to-[#d5b899]">
             <tr>
-              <th scope="col" class="px-3 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Order #</th>
-              <th scope="col" class="px-3 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Date</th>
-              <th scope="col" class="px-3 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Customer</th>
+              <% 
+                # Build filter params for sort links
+                filter_params = {}
+                filter_params[:start_date] = @start_date&.strftime('%Y-%m-%d') if @start_date
+                filter_params[:end_date] = @end_date&.strftime('%Y-%m-%d') if @end_date
+                filter_params[:status] = @status_filter if @status_filter.present?
+              %>
+              <%= sortable_column('order_number', 'Order #', filter_params, @sort_by, @sort_direction, 'left') %>
+              <%= sortable_column('delivery_date', 'Date', filter_params, @sort_by, @sort_direction, 'left') %>
+              <%= sortable_column('customer_name', 'Customer', filter_params, @sort_by, @sort_direction, 'left') %>
               <th scope="col" class="px-3 py-4 text-center text-xs font-semibold text-[#365314] uppercase tracking-wider">Pork</th>
               <th scope="col" class="px-3 py-4 text-center text-xs font-semibold text-[#365314] uppercase tracking-wider">Chicken</th>
-              <th scope="col" class="px-3 py-4 text-right text-xs font-semibold text-[#365314] uppercase tracking-wider">Total</th>
-              <th scope="col" class="px-3 py-4 text-center text-xs font-semibold text-[#365314] uppercase tracking-wider">Status</th>
+              <%= sortable_column('total_cost', 'Total', filter_params, @sort_by, @sort_direction, 'right') %>
+              <%= sortable_column('status', 'Status', filter_params, @sort_by, @sort_direction, 'center') %>
               <th scope="col" class="px-3 py-4 text-center text-xs font-semibold text-[#365314] uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
@@ -182,32 +189,94 @@
                     <div class="text-sm font-bold text-[#365314]">฿<%= format_currency(order.total_cost || 0.0) %></div>
                   </td>
                   <td class="px-3 py-4 text-center">
-                    <% case order.status %>
-                    <% when 'pending' %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700 border border-yellow-200">
-                        <span class="w-1.5 h-1.5 bg-yellow-700 rounded-full mr-1.5"></span>
-                        Pending
-                      </span>
-                    <% when 'preparing' %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 border border-sky-200">
-                        <span class="w-1.5 h-1.5 bg-sky-700 rounded-full mr-1.5"></span>
-                        Preparing
-                      </span>
-                    <% when 'ready' %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-orange-200 text-orange-500 border border-orange-300">
-                        <span class="w-1.5 h-1.5 bg-orange-500 rounded-full mr-1.5"></span>
-                        Ready
-                      </span>
-                    <% when 'delivered' %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                        <span class="w-1.5 h-1.5 bg-emerald-700 rounded-full mr-1.5"></span>
-                        Delivered
-                      </span>
-                    <% else %>
-                      <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
-                        <%= order.status&.capitalize || 'Unknown' %>
-                      </span>
-                    <% end %>
+                    <div class="relative inline-block" data-controller="status-dropdown">
+                      <% 
+                        # Build filter params for redirect
+                        filter_params = {}
+                        filter_params[:start_date] = @start_date&.strftime('%Y-%m-%d') if @start_date
+                        filter_params[:end_date] = @end_date&.strftime('%Y-%m-%d') if @end_date
+                        filter_params[:status] = @status_filter if @status_filter.present?
+                        filter_params[:page] = @page if @page > 1
+                        filter_params[:sort_by] = @sort_by if @sort_by.present?
+                        filter_params[:sort_direction] = @sort_direction if @sort_direction.present?
+                      %>
+                      <button type="button" 
+                              data-action="click->status-dropdown#toggle"
+                              class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border cursor-pointer hover:shadow-md transition-all duration-200 <%= 
+                                case order.status
+                                when 'pending'
+                                  'bg-yellow-100 text-yellow-700 border-yellow-200'
+                                when 'preparing'
+                                  'bg-sky-100 text-sky-700 border-sky-200'
+                                when 'ready'
+                                  'bg-orange-200 text-orange-500 border-orange-300'
+                                when 'delivered'
+                                  'bg-emerald-100 text-emerald-700 border-emerald-200'
+                                when 'cancelled'
+                                  'bg-gray-100 text-gray-700 border-gray-200'
+                                else
+                                  'bg-gray-100 text-gray-700 border-gray-200'
+                                end
+                              %>">
+                        <span class="w-1.5 h-1.5 rounded-full mr-1.5 <%= 
+                          case order.status
+                          when 'pending'
+                            'bg-yellow-700'
+                          when 'preparing'
+                            'bg-sky-700'
+                          when 'ready'
+                            'bg-orange-500'
+                          when 'delivered'
+                            'bg-emerald-700'
+                          when 'cancelled'
+                            'bg-gray-700'
+                          else
+                            'bg-gray-700'
+                          end
+                        %>"></span>
+                        <%= order.status&.humanize || 'Unknown' %>
+                        <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                      </button>
+                      
+                      <div data-status-dropdown-target="menu" 
+                           class="hidden absolute z-50 mt-1 w-40 bg-white rounded-lg shadow-xl border-2 border-[#d5b899] overflow-hidden"
+                           style="left: 50%; transform: translateX(-50%);">
+                        <%= form_with url: update_status_admin_order_path(order), method: :patch, local: true, class: "p-0" do |f| %>
+                          <% filter_params.each do |key, value| %>
+                            <%= hidden_field_tag key, value %>
+                          <% end %>
+                          <% Order.statuses.keys.each do |status| %>
+                            <button type="submit" 
+                                    name="status" 
+                                    value="<%= status %>"
+                                    class="w-full text-left px-4 py-2 text-sm hover:bg-[#f5ae69] transition-colors duration-200 flex items-center gap-2 <%= 'bg-[#f5ae69]/30' if order.status == status %>">
+                              <span class="w-1.5 h-1.5 rounded-full <%= 
+                                case status
+                                when 'pending'
+                                  'bg-yellow-700'
+                                when 'preparing'
+                                  'bg-sky-700'
+                                when 'ready'
+                                  'bg-orange-500'
+                                when 'delivered'
+                                  'bg-emerald-700'
+                                when 'cancelled'
+                                  'bg-gray-700'
+                                end
+                              %>"></span>
+                              <%= status.humanize %>
+                              <% if order.status == status %>
+                                <svg class="w-4 h-4 ml-auto text-[#523519]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                              <% end %>
+                            </button>
+                          <% end %>
+                        <% end %>
+                      </div>
+                    </div>
                   </td>
                   <td class="px-3 py-4 text-center">
                     <div class="flex items-center justify-center gap-1.5">
@@ -277,9 +346,11 @@
             <% 
               # Build filter params for pagination links
               filter_params = {}
-              filter_params[:start_date] = @start_date if @start_date
-              filter_params[:end_date] = @end_date if @end_date
+              filter_params[:start_date] = @start_date&.strftime('%Y-%m-%d') if @start_date
+              filter_params[:end_date] = @end_date&.strftime('%Y-%m-%d') if @end_date
               filter_params[:status] = @status_filter if @status_filter.present?
+              filter_params[:sort_by] = @sort_by if @sort_by.present?
+              filter_params[:sort_direction] = @sort_direction if @sort_direction.present?
             %>
             
             <!-- Previous Button -->

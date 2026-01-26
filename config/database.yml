@@ -88,8 +88,9 @@ production:
   primary: &primary_production
     <<: *default
     database: ello_shop_v2_production
-    username: ello_shop_v2
-    password: <%= ENV["ELLO_SHOP_V2_DATABASE_PASSWORD"] %>
+    username: <%= ENV.fetch("DB_USERNAME", "ello_shop_v2") %>
+    password: <%= ENV.fetch("POSTGRES_PASSWORD", ENV["ELLO_SHOP_V2_DATABASE_PASSWORD"]) %>
+    host: <%= ENV.fetch("DB_HOST", "localhost") %>
   cache:
     <<: *primary_production
     database: ello_shop_v2_production_cache
