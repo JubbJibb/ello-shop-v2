@@ -83,22 +83,30 @@ Created but not fully utilized
 - PostgreSQL 14
 
 ### Installation
-
 1. **Clone the repository**
-   ```bash
-   git clone https://github.com/JubJubJib/ello-shop-v2.git
-   cd ello-shop-v2
+
+    ```bash
+    git clone https://github.com/JubJubJib/ello-shop-v2.git
+    cd ello-shop-v2
+    ```
 
 2. **Install Dependencies**
-bundle install
+
+    ```bash
+    bundle install
+    ```
 
 3. **Setup Database**
-rails db:create
-rails db:migrate
-rails db:seed
+    ```bash
+    rails db:create
+    rails db:migrate
+    rails db:seed
+    ```
 
-4. **Clone the repository**
-rails server
+4. **Start the server**
+    ```bash
+    rails server
+    ```
 
 5. **Visit the app**
-Open http://localhost:3000 in your browser.
+    Open [http://localhost:3000](http://localhost:3000) in your browser.
