@@ -25,6 +25,9 @@ class Admin::MarginController < ApplicationController
     @delivery_revenue = RevenueCalculator.delivery_revenue(orders)
     @total_revenue = RevenueCalculator.total_revenue(orders)
     
+    # Product revenue (excluding delivery) for cost allocation
+    @product_revenue = @pork_revenue + @chicken_revenue
+    
     # Calculate costs by category
     @production_cost = costs.where(category: 'production_cost').sum(:amount)
     @packaging_cost = costs.where(category: 'packaging_cost').sum(:amount)
@@ -32,9 +35,43 @@ class Admin::MarginController < ApplicationController
     @moisture_bag_cost = costs.where(category: 'moisture_bag_cost').sum(:amount)
     @total_cost = @production_cost + @packaging_cost + @bubble_wrap_cost + @moisture_bag_cost
     
-    # Calculate profit/loss
-    @pork_profit = @pork_revenue - (@production_cost * (@pork_revenue / [@total_revenue, 1].max))
-    @chicken_profit = @chicken_revenue - (@production_cost * (@chicken_revenue / [@total_revenue, 1].max))
+    # Calculate product revenue shares for cost allocation
+    # Use product revenue (not including delivery) as the base for allocation
+    if @product_revenue > 0
+      @pork_revenue_share = @pork_revenue / @product_revenue
+      @chicken_revenue_share = @chicken_revenue / @product_revenue
+    else
+      # If no product revenue, allocate costs based on which product has revenue
+      # If both are zero, allocate equally (50/50)
+      if @pork_revenue > 0 && @chicken_revenue == 0
+        @pork_revenue_share = 1.0
+        @chicken_revenue_share = 0.0
+      elsif @chicken_revenue > 0 && @pork_revenue == 0
+        @pork_revenue_share = 0.0
+        @chicken_revenue_share = 1.0
+      else
+        # Both are zero - allocate equally
+        @pork_revenue_share = 0.5
+        @chicken_revenue_share = 0.5
+      end
+    end
+    
+    # Allocate all costs to products based on revenue share
+    @pork_production_cost = @production_cost * @pork_revenue_share
+    @pork_packaging_cost = @packaging_cost * @pork_revenue_share
+    @pork_bubble_wrap_cost = @bubble_wrap_cost * @pork_revenue_share
+    @pork_moisture_bag_cost = @moisture_bag_cost * @pork_revenue_share
+    @pork_total_cost = @pork_production_cost + @pork_packaging_cost + @pork_bubble_wrap_cost + @pork_moisture_bag_cost
+    
+    @chicken_production_cost = @production_cost * @chicken_revenue_share
+    @chicken_packaging_cost = @packaging_cost * @chicken_revenue_share
+    @chicken_bubble_wrap_cost = @bubble_wrap_cost * @chicken_revenue_share
+    @chicken_moisture_bag_cost = @moisture_bag_cost * @chicken_revenue_share
+    @chicken_total_cost = @chicken_production_cost + @chicken_packaging_cost + @chicken_bubble_wrap_cost + @chicken_moisture_bag_cost
+    
+    # Calculate profit/loss for each product
+    @pork_profit = @pork_revenue - @pork_total_cost
+    @chicken_profit = @chicken_revenue - @chicken_total_cost
     @total_profit = @total_revenue - @total_cost
     
     # Calculate margins (percentage)

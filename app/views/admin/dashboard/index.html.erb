@@ -251,19 +251,39 @@
       </div>
     </div>
 
-    <!-- Timeline Graph -->
-    <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="rounded-xl p-3" style="background-color: #523519;">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-          </svg>
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- Timeline Graph -->
+      <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="rounded-xl p-3" style="background-color: #523519;">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-[#523519]">Orders by Date</h2>
         </div>
-        <h2 class="text-2xl font-bold text-[#523519]">Order Status Timeline</h2>
+        
+        <div class="relative" style="height: 400px;">
+          <canvas id="timelineChart"></canvas>
+        </div>
       </div>
-      
-      <div class="relative" style="height: 400px;">
-        <canvas id="timelineChart"></canvas>
+
+      <!-- Order Status Pie Chart -->
+      <div class="bg-white rounded-2xl shadow-xl p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="rounded-xl p-3" style="background-color: #523519;">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-[#523519]">Order Status Distribution</h2>
+        </div>
+        
+        <div class="relative" style="height: 400px;">
+          <canvas id="statusPieChart"></canvas>
+        </div>
       </div>
     </div>
   </div>
@@ -296,13 +316,9 @@
 
     const timelineData = <%= @timeline_data.to_json.html_safe %>;
     
-    // Extract dates and status counts
+    // Extract dates and total order counts
     const dates = Object.keys(timelineData).sort();
-    const pendingData = dates.map(date => timelineData[date]['pending']);
-    const preparingData = dates.map(date => timelineData[date]['preparing']);
-    const readyData = dates.map(date => timelineData[date]['ready']);
-    const deliveredData = dates.map(date => timelineData[date]['delivered']);
-    const cancelledData = dates.map(date => timelineData[date]['cancelled']);
+    const orderCounts = dates.map(date => timelineData[date]);
     
     // Format dates for display
     const formattedDates = dates.map(date => {
@@ -318,49 +334,18 @@
         labels: formattedDates,
         datasets: [
           {
-            label: 'Pending',
-            data: pendingData,
-            borderColor: 'rgb(234, 179, 8)', // yellow-600
-            backgroundColor: 'rgba(234, 179, 8, 0.1)',
-            borderWidth: 2,
+            label: 'Total Orders',
+            data: orderCounts,
+            borderColor: 'rgb(82, 53, 25)', // #523519
+            backgroundColor: 'rgba(82, 53, 25, 0.1)',
+            borderWidth: 3,
             fill: true,
-            tension: 0.4
-          },
-          {
-            label: 'Preparing',
-            data: preparingData,
-            borderColor: 'rgb(14, 165, 233)', // sky-500
-            backgroundColor: 'rgba(14, 165, 233, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-          },
-          {
-            label: 'Ready',
-            data: readyData,
-            borderColor: 'rgb(249, 115, 22)', // orange-500
-            backgroundColor: 'rgba(249, 115, 22, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-          },
-          {
-            label: 'Delivered',
-            data: deliveredData,
-            borderColor: 'rgb(16, 185, 129)', // emerald-500
-            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
-          },
-          {
-            label: 'Cancelled',
-            data: cancelledData,
-            borderColor: 'rgb(239, 68, 68)', // red-500
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            borderWidth: 2,
-            fill: true,
-            tension: 0.4
+            tension: 0.4,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: 'rgb(82, 53, 25)',
+            pointBorderColor: '#faf0e6',
+            pointBorderWidth: 2
           }
         ]
       },
@@ -381,16 +366,23 @@
             }
           },
           tooltip: {
-            mode: 'index',
+            mode: 'nearest',
             intersect: false,
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+            backgroundColor: 'rgba(82, 53, 25, 0.9)',
             padding: 12,
             titleFont: {
               size: 14,
-              weight: 'bold'
+              weight: 'bold',
+              color: '#faf0e6'
             },
             bodyFont: {
-              size: 12
+              size: 12,
+              color: '#faf0e6'
+            },
+            callbacks: {
+              label: function(context) {
+                return 'Orders: ' + context.parsed.y;
+              }
             }
           }
         },
@@ -425,6 +417,11 @@
           mode: 'nearest',
           axis: 'x',
           intersect: false
+        },
+        elements: {
+          point: {
+            hoverRadius: 8
+          }
         }
       }
     });
@@ -440,4 +437,158 @@
   // Reinitialize on Turbo navigation (for Hotwire/Turbo)
   document.addEventListener('turbo:load', initializeChart);
   document.addEventListener('turbo:render', initializeChart);
+</script>
+
+<!-- Pie Chart for Order Status -->
+<script>
+  let statusPieChart = null;
+
+  function initializePieChart() {
+    // Destroy existing chart if it exists
+    if (statusPieChart) {
+      statusPieChart.destroy();
+      statusPieChart = null;
+    }
+
+    // Check if canvas element exists
+    const canvas = document.getElementById('statusPieChart');
+    if (!canvas) {
+      console.warn('Status pie chart canvas not found');
+      return;
+    }
+
+    // Check if Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+      console.warn('Chart.js not loaded yet');
+      // Retry after a short delay
+      setTimeout(initializePieChart, 100);
+      return;
+    }
+
+    // Status data from controller
+    const statusData = {
+      pending: <%= @pending_count %>,
+      preparing: <%= @preparing_count %>,
+      ready: <%= @ready_count %>,
+      delivered: <%= @delivered_count %>,
+      cancelled: <%= @cancelled_count %>
+    };
+
+    // Filter out zero values for cleaner display
+    const labels = [];
+    const data = [];
+    const backgroundColors = [];
+    const borderColors = [];
+
+    if (statusData.pending > 0) {
+      labels.push('Pending');
+      data.push(statusData.pending);
+      backgroundColors.push('rgba(234, 179, 8, 0.8)'); // yellow-600
+      borderColors.push('rgb(234, 179, 8)');
+    }
+    if (statusData.preparing > 0) {
+      labels.push('Preparing');
+      data.push(statusData.preparing);
+      backgroundColors.push('rgba(14, 165, 233, 0.8)'); // sky-500
+      borderColors.push('rgb(14, 165, 233)');
+    }
+    if (statusData.ready > 0) {
+      labels.push('Ready');
+      data.push(statusData.ready);
+      backgroundColors.push('rgba(249, 115, 22, 0.8)'); // orange-500
+      borderColors.push('rgb(249, 115, 22)');
+    }
+    if (statusData.delivered > 0) {
+      labels.push('Delivered');
+      data.push(statusData.delivered);
+      backgroundColors.push('rgba(16, 185, 129, 0.8)'); // emerald-500
+      borderColors.push('rgb(16, 185, 129)');
+    }
+    if (statusData.cancelled > 0) {
+      labels.push('Cancelled');
+      data.push(statusData.cancelled);
+      backgroundColors.push('rgba(239, 68, 68, 0.8)'); // red-500
+      borderColors.push('rgb(239, 68, 68)');
+    }
+
+    // If no data, show a message
+    if (data.length === 0) {
+      const ctx = canvas.getContext('2d');
+      ctx.font = '16px Comfortaa';
+      ctx.fillStyle = '#523519';
+      ctx.textAlign = 'center';
+      ctx.fillText('No orders to display', canvas.width / 2, canvas.height / 2);
+      return;
+    }
+
+    const ctx = canvas.getContext('2d');
+    
+    statusPieChart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Orders',
+          data: data,
+          backgroundColor: backgroundColors,
+          borderColor: borderColors,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              padding: 15,
+              font: {
+                size: 12,
+                weight: '600',
+                family: 'Comfortaa'
+              },
+              usePointStyle: true,
+              pointStyle: 'circle'
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(82, 53, 25, 0.9)',
+            padding: 12,
+            titleFont: {
+              size: 14,
+              weight: 'bold',
+              family: 'Comfortaa',
+              color: '#faf0e6'
+            },
+            bodyFont: {
+              size: 12,
+              family: 'Comfortaa',
+              color: '#faf0e6'
+            },
+            callbacks: {
+              label: function(context) {
+                const label = context.label || '';
+                const value = context.parsed || 0;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                return label + ': ' + value + ' (' + percentage + '%)';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Initialize on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializePieChart);
+  } else {
+    initializePieChart();
+  }
+
+  // Reinitialize on Turbo navigation (for Hotwire/Turbo)
+  document.addEventListener('turbo:load', initializePieChart);
+  document.addEventListener('turbo:render', initializePieChart);
 </script>

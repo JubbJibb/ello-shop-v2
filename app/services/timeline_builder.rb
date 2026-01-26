@@ -5,22 +5,15 @@ class TimelineBuilder
 
     # Initialize all dates in range with zero counts
     date_range.each do |date|
-      timeline[date.strftime('%Y-%m-%d')] = {
-        'pending' => 0,
-        'preparing' => 0,
-        'ready' => 0,
-        'delivered' => 0,
-        'cancelled' => 0
-      }
+      timeline[date.strftime('%Y-%m-%d')] = 0
     end
 
-    # Group orders by creation date and status
+    # Group orders by order date and count total orders per date
     orders.each do |order|
-      date_key = order.created_at.to_date.strftime('%Y-%m-%d')
-      status_key = order.status.to_s
+      date_key = order.order_date.strftime('%Y-%m-%d')
 
       if timeline[date_key]
-        timeline[date_key][status_key] = (timeline[date_key][status_key] || 0) + 1
+        timeline[date_key] = (timeline[date_key] || 0) + 1
       end
     end
 

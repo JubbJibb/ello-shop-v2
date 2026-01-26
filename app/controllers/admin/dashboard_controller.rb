@@ -7,10 +7,11 @@ class Admin::DashboardController < ApplicationController
     @end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : Date.today
     
     @orders = Order.all.order(created_at: :desc)
-    filtered_orders = @orders.where(created_at: @start_date.beginning_of_day..@end_date.end_of_day)
+    # Filter orders by order_date for timeline chart
+    filtered_orders_for_timeline = @orders.where(order_date: @start_date..@end_date)
     
-    # Build timeline data
-    @timeline_data = TimelineBuilder.build(filtered_orders, @start_date, @end_date)
+    # Build timeline data based on order_date
+    @timeline_data = TimelineBuilder.build(filtered_orders_for_timeline, @start_date, @end_date)
     
     # Calculate order statistics
     @total_orders = @orders.count
@@ -18,6 +19,7 @@ class Admin::DashboardController < ApplicationController
     @preparing_count = @orders.where(status: :preparing).count
     @ready_count = @orders.where(status: :ready).count
     @delivered_count = @orders.where(status: :delivered).count
+    @cancelled_count = @orders.where(status: :cancelled).count
     
     # Calculate revenue (overall and by product)
     @total_revenue = RevenueCalculator.total_revenue(@orders)

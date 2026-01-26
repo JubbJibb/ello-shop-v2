@@ -55,7 +55,7 @@
           </div>
           <div class="flex justify-between items-center pb-2 border-b border-[#d5b899]">
             <span class="text-sm font-semibold text-[#bf9a73]">Cost:</span>
-            <span class="text-lg font-bold text-red-700">฿<%= format_currency(@production_cost * (@pork_revenue / [@total_revenue, 1].max)) %></span>
+            <span class="text-lg font-bold text-red-700">฿<%= format_currency(@pork_total_cost) %></span>
           </div>
           <div class="flex justify-between items-center pt-2">
             <span class="text-sm font-semibold text-[#523519]">Profit/Loss:</span>
@@ -87,7 +87,7 @@
           </div>
           <div class="flex justify-between items-center pb-2 border-b border-[#d5b899]">
             <span class="text-sm font-semibold text-[#bf9a73]">Cost:</span>
-            <span class="text-lg font-bold text-red-700">฿<%= format_currency(@production_cost * (@chicken_revenue / [@total_revenue, 1].max)) %></span>
+            <span class="text-lg font-bold text-red-700">฿<%= format_currency(@chicken_total_cost) %></span>
           </div>
           <div class="flex justify-between items-center pt-2">
             <span class="text-sm font-semibold text-[#523519]">Profit/Loss:</span>
@@ -197,6 +197,69 @@
             <div class="pt-3 border-t border-[#d5b899] flex justify-between items-center">
               <span class="font-bold text-[#523519]">Total Cost:</span>
               <span class="text-xl font-bold text-red-700">฿<%= format_currency(@total_cost) %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Product Cost Allocation Details -->
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Pork Cost Allocation -->
+        <div class="border-2 border-red-200 rounded-xl p-6 bg-red-50">
+          <h3 class="text-lg font-bold text-red-900 mb-4">🥓 Pork Cost Allocation</h3>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-red-700">Production Cost:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_production_cost) %></span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-red-700">Packaging Cost:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_packaging_cost) %></span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-red-700">ค่าบับเบิ้ล:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_bubble_wrap_cost) %></span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-red-700">ค่าซองกันชื้น:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_moisture_bag_cost) %></span>
+            </div>
+            <div class="pt-2 border-t border-red-300 flex justify-between items-center">
+              <span class="font-bold text-red-900">Total Allocated Cost:</span>
+              <span class="text-lg font-bold text-red-900">฿<%= format_currency(@pork_total_cost) %></span>
+            </div>
+            <div class="text-xs text-red-600 mt-2">
+              Revenue Share: <%= sprintf('%.1f', @pork_revenue_share * 100) %>%
+            </div>
+          </div>
+        </div>
+
+        <!-- Chicken Cost Allocation -->
+        <div class="border-2 border-lime-200 rounded-xl p-6 bg-lime-50">
+          <h3 class="text-lg font-bold text-lime-900 mb-4">🍗 Chicken Cost Allocation</h3>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-lime-700">Production Cost:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_production_cost) %></span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-lime-700">Packaging Cost:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_packaging_cost) %></span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-lime-700">ค่าบับเบิ้ล:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_bubble_wrap_cost) %></span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-lime-700">ค่าซองกันชื้น:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_moisture_bag_cost) %></span>
+            </div>
+            <div class="pt-2 border-t border-lime-300 flex justify-between items-center">
+              <span class="font-bold text-lime-900">Total Allocated Cost:</span>
+              <span class="text-lg font-bold text-lime-900">฿<%= format_currency(@chicken_total_cost) %></span>
+            </div>
+            <div class="text-xs text-lime-600 mt-2">
+              Revenue Share: <%= sprintf('%.1f', @chicken_revenue_share * 100) %>%
             </div>
           </div>
         </div>
