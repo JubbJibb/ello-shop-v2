@@ -269,11 +269,31 @@
   </div>
 </div>
 
-<!-- Chart.js CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
+  let timelineChart = null;
+
+  function initializeChart() {
+    // Destroy existing chart if it exists
+    if (timelineChart) {
+      timelineChart.destroy();
+      timelineChart = null;
+    }
+
+    // Check if canvas element exists
+    const canvas = document.getElementById('timelineChart');
+    if (!canvas) {
+      console.warn('Timeline chart canvas not found');
+      return;
+    }
+
+    // Check if Chart.js is loaded
+    if (typeof Chart === 'undefined') {
+      console.warn('Chart.js not loaded yet');
+      // Retry after a short delay
+      setTimeout(initializeChart, 100);
+      return;
+    }
+
     const timelineData = <%= @timeline_data.to_json.html_safe %>;
     
     // Extract dates and status counts
@@ -290,9 +310,9 @@
       return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
     
-    const ctx = document.getElementById('timelineChart').getContext('2d');
+    const ctx = canvas.getContext('2d');
     
-    new Chart(ctx, {
+    timelineChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: formattedDates,
@@ -408,5 +428,16 @@
         }
       }
     });
-  });
+  }
+
+  // Initialize on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeChart);
+  } else {
+    initializeChart();
+  }
+
+  // Reinitialize on Turbo navigation (for Hotwire/Turbo)
+  document.addEventListener('turbo:load', initializeChart);
+  document.addEventListener('turbo:render', initializeChart);
 </script>
