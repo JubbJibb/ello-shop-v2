@@ -1,24 +1,38 @@
-# README
+Project Overview
+Ello Shop v2 — Ruby on Rails 8.1.2 app for managing dog cookie orders.
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Tech Stack
+Backend: Rails 8.1.2, PostgreSQL
+Frontend: Tailwind CSS, DaisyUI, Stimulus, Turbo
+Deployment: Kamal, Docker
 
-Things you may want to cover:
+Core Features
+Order Management System
+Create, read, update, delete orders
+Auto-generated order numbers (format: ELYYYYMMDD-###)
+Status tracking: pending → preparing → ready → delivered → cancelled
+Delivery channels: home_delivery, pickup
+Products
+Two flavors: Pork and Chicken
+Quantity-based ordering
+Auto-calculated totals (฿60 per unit for both)
 
-* Ruby version
+Admin Interface
+Dashboard with stats (total orders, preparing, delivered, revenue)
 
-* System dependencies
+Order listing table
+Order detail view
+Order form with real-time total calculation
 
-* Configuration
+Database Models
+Order: Main order entity with customer info, quantities, status, delivery details
+OrderItem: Created but not fully integrated
+Product: Created but not fully utilized
+TrackingHistory: Created but not fully utilized
 
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+Current Routes
+/ → Admin orders index
+/admin/orders → Orders listing
+/admin/orders/:id → Order details
+/admin/orders/new → Create order
+/admin/orders/:id/edit → Edit order
