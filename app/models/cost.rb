@@ -37,8 +37,8 @@ class Cost < ApplicationRecord
     {
       'production_cost' => 'Production Cost',
       'packaging_cost' => 'Packaging Cost',
-      'bubble_wrap_cost' => 'ค่าบับเบิ้ล',
-      'moisture_bag_cost' => 'ค่าซองกันชื้น'
+      'bubble_wrap_cost' => 'Bubble Wrap Cost',
+      'moisture_bag_cost' => 'Moisture Bag Cost'
     }
   end
   

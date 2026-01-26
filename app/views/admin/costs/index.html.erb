@@ -81,9 +81,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
         </div>
-        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">ค่าบับเบิ้ล</p>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Bubble Wrap Cost</p>
         <div class="mt-auto">
-          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['ค่าบับเบิ้ล'] || 0) %></p>
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['Bubble Wrap Cost'] || 0) %></p>
           <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
@@ -95,9 +95,9 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
           </svg>
         </div>
-        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">ค่าซองกันชื้น</p>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Moisture Bag Cost</p>
         <div class="mt-auto">
-          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['ค่าซองกันชื้น'] || 0) %></p>
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['Moisture Bag Cost'] || 0) %></p>
           <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
@@ -137,12 +137,12 @@
           <p class="text-2xl font-bold text-blue-900">฿<%= format_currency(@all_category_totals['Packaging Cost'] || 0) %></p>
         </div>
         <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200">
-          <p class="text-sm font-semibold text-purple-700 mb-1">ค่าบับเบิ้ล</p>
-          <p class="text-2xl font-bold text-purple-900">฿<%= format_currency(@all_category_totals['ค่าบับเบิ้ล'] || 0) %></p>
+          <p class="text-sm font-semibold text-purple-700 mb-1">Bubble Wrap Cost</p>
+          <p class="text-2xl font-bold text-purple-900">฿<%= format_currency(@all_category_totals['Bubble Wrap Cost'] || 0) %></p>
         </div>
         <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border border-green-200">
-          <p class="text-sm font-semibold text-green-700 mb-1">ค่าซองกันชื้น</p>
-          <p class="text-2xl font-bold text-green-900">฿<%= format_currency(@all_category_totals['ค่าซองกันชื้น'] || 0) %></p>
+          <p class="text-sm font-semibold text-green-700 mb-1">Moisture Bag Cost</p>
+          <p class="text-2xl font-bold text-green-900">฿<%= format_currency(@all_category_totals['Moisture Bag Cost'] || 0) %></p>
         </div>
       </div>
       <div class="mt-4 pt-4 border-t border-[#d5b899]">

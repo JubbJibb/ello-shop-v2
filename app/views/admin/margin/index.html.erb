@@ -14,7 +14,7 @@
           <h2 class="text-2xl sm:text-3xl font-extrabold text-[#523519] mb-1 tracking-tight">
             Profit & Loss Analysis
           </h2>
-          <p class="text-[#365314] text-sm font-medium">การคำนวณกำไรขาดทุนแยกตามประเภทสินค้า</p>
+          <p class="text-[#365314] text-sm font-medium">Profit & Loss Calculation by Product Type</p>
         </div>
       </div>
     </div>
@@ -112,7 +112,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
             </svg>
           </div>
-          <h3 class="text-xl font-bold text-[#523519]">ภาพรวม (Overall)</h3>
+          <h3 class="text-xl font-bold text-[#523519]">Overall Summary</h3>
         </div>
         <div class="space-y-3">
           <div class="flex justify-between items-center pb-2 border-b border-[#d5b899]">
@@ -147,7 +147,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
           </svg>
         </div>
-        <h2 class="text-2xl font-bold text-[#523519]">รายละเอียดการคำนวณ (Calculation Details)</h2>
+        <h2 class="text-2xl font-bold text-[#523519]">Calculation Details</h2>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -187,11 +187,11 @@
               <span class="font-semibold text-red-700">฿<%= format_currency(@packaging_cost) %></span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-sm text-[#bf9a73]">ค่าบับเบิ้ล:</span>
+              <span class="text-sm text-[#bf9a73]">Bubble Wrap Cost:</span>
               <span class="font-semibold text-red-700">฿<%= format_currency(@bubble_wrap_cost) %></span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-sm text-[#bf9a73]">ค่าซองกันชื้น:</span>
+              <span class="text-sm text-[#bf9a73]">Moisture Bag Cost:</span>
               <span class="font-semibold text-red-700">฿<%= format_currency(@moisture_bag_cost) %></span>
             </div>
             <div class="pt-3 border-t border-[#d5b899] flex justify-between items-center">
@@ -217,11 +217,11 @@
               <span class="font-semibold text-red-900">฿<%= format_currency(@pork_packaging_cost) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-red-700">ค่าบับเบิ้ล:</span>
+              <span class="text-red-700">Bubble Wrap Cost:</span>
               <span class="font-semibold text-red-900">฿<%= format_currency(@pork_bubble_wrap_cost) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-red-700">ค่าซองกันชื้น:</span>
+              <span class="text-red-700">Moisture Bag Cost:</span>
               <span class="font-semibold text-red-900">฿<%= format_currency(@pork_moisture_bag_cost) %></span>
             </div>
             <div class="pt-2 border-t border-red-300 flex justify-between items-center">
@@ -247,11 +247,11 @@
               <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_packaging_cost) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-lime-700">ค่าบับเบิ้ล:</span>
+              <span class="text-lime-700">Bubble Wrap Cost:</span>
               <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_bubble_wrap_cost) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-lime-700">ค่าซองกันชื้น:</span>
+              <span class="text-lime-700">Moisture Bag Cost:</span>
               <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_moisture_bag_cost) %></span>
             </div>
             <div class="pt-2 border-t border-lime-300 flex justify-between items-center">
@@ -274,7 +274,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
-        <h2 class="text-2xl font-bold text-[#523519]">สรุปทั้งหมด (All Time Summary)</h2>
+        <h2 class="text-2xl font-bold text-[#523519]">All Time Summary</h2>
       </div>
       
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

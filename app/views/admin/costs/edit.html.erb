@@ -17,7 +17,7 @@
           <p class="text-[#365314] text-sm font-medium">Update expense information</p>
         </div>
         <%= link_to admin_costs_path, 
-            class: 'inline-flex items-center gap-2 text-[#bf9a73] hover:text-[#f5ae69] font-medium mb-4 transition-colors group' do %>
+            class: 'inline-flex items-center gap-2 text-[#bf9a73] hover:text-[#f5ae69] font-medium transition-colors group' do %>
           <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
           </svg>
@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-4">
     <%= render 'form', cost: @cost %>
   </div>
 </div>
