@@ -1,18 +1,47 @@
 @import "tailwindcss";
 
-/* Cupcake color palette using CSS variables */
+/* Ellö Brand Color Palette - Warm Brown/Beige Theme */
 :root {
-  --color-primary: #65c3c8;
-  --color-secondary: #ef9fbc;
-  --color-accent: #eeaf3a;
+  /* Primary Colors from Banner */
+  --color-primary-bg: #D5B899;      /* Light brown/tan background */
+  --color-primary-dark: #8B6F55;     /* Darker brown for accents */
+  --color-primary-darker: #6C4E33;   /* Darkest brown */
+  --color-cream: #F0E6D0;            /* Creamy yellow/beige for text */
+  --color-golden: #C9A05C;           /* Golden-brown for dog bones */
+  --color-golden-dark: #B08B4E;      /* Darker golden-brown */
+  
+  /* UI Colors */
+  --color-white: #FFFFFF;
   --color-success: #36d399;
-  --color-info: #3abff8;
   --color-warning: #fbbd23;
   --color-error: #f87272;
-  --color-base-100: #faf7f5;
-  --color-base-200: #efeae6;
+  --color-base-100: #F5F0E8;        /* Light beige background */
+  --color-base-200: #E8DDD0;        /* Slightly darker beige */
 }
 
 body {
   background-color: var(--color-base-100);
+}
+
+/* Custom animations */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
+
+/* Smooth transitions for interactive elements */
+* {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
 }
