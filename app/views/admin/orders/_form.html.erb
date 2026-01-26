@@ -4,12 +4,12 @@
   <!-- Customer Information -->
   <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
     <div class="flex items-center gap-3 mb-6">
-      <div class="bg-pink-100 rounded-xl p-3">
-        <svg class="w-6 h-6 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="rounded-xl p-3" style="background-color: #523519;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900">Customer Information</h2>
+      <h2 class="text-2xl font-bold text-[#523519]">Customer Information</h2>
     </div>
     
     <div class="space-y-5">
@@ -30,12 +30,12 @@
   <!-- Order Details -->
   <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
     <div class="flex items-center gap-3 mb-6">
-      <div class="bg-indigo-100 rounded-xl p-3">
-        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="rounded-xl p-3" style="background-color: #523519;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900">Order Details</h2>
+      <h2 class="text-2xl font-bold text-[#523519]">Order Details</h2>
     </div>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -61,7 +61,7 @@
 
       <div>
         <%= form.label :delivery_cost, "Delivery Cost (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-        <%= form.number_field :delivery_cost, step: 0.01, value: order.delivery_cost || 0, id: "delivery_cost",
+        <%= form.number_field :delivery_cost, step: 0.01, value: order.delivery_cost || Setting.instance.default_delivery_cost, id: "delivery_cost",
             class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900" %>
       </div>
     </div>
@@ -70,82 +70,92 @@
   <!-- Products -->
   <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
     <div class="flex items-center gap-3 mb-6">
-      <div class="bg-emerald-100 rounded-xl p-3">
-        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="rounded-xl p-3" style="background-color: #523519;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900">Dog Cookie Flavors</h2>
+      <h2 class="text-2xl font-bold text-[#523519]">Dog Cookie Flavors</h2>
     </div>
     
     <div class="space-y-5">
       <!-- Pork Flavor -->
-      <div class="border-2 border-pink-200 rounded-2xl p-6 bg-gradient-to-br from-pink-50 to-pink-100/50 hover:shadow-lg transition-shadow duration-200">
+      <div class="border-2 rounded-2xl p-6 hover:shadow-lg transition-shadow duration-200" style="border-color: #fecaca; background: linear-gradient(to bottom right, #fecaca, rgba(254, 202, 202, 0.5));">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <span class="text-3xl">🥓</span>
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Pork Flavor</h3>
+              <h3 class="text-lg font-bold text-[#523519]">Pork Flavor</h3>
               <p class="text-sm text-gray-600">Delicious pork cookies for dogs</p>
             </div>
           </div>
           <div class="text-right bg-white rounded-xl px-4 py-3 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Subtotal</p>
-            <p class="text-xl font-bold text-pink-600" id="pork_subtotal">฿0.00</p>
+            <p class="text-xl font-bold" id="pork_subtotal" style="color: #b91c1c;">฿0.00</p>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <%= form.label :pork_quantity, "Quantity", class: "block text-sm font-semibold text-gray-700 mb-2" %>
             <%= form.number_field :pork_quantity, min: 0, value: order.pork_quantity || 0, id: "pork_quantity",
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition-all duration-200 text-gray-900 bg-white" %>
+                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 bg-white",
+                style: "focus:border-color: #b91c1c; focus:ring-color: #b91c1c;",
+                oninput: "calculateTotal()", onchange: "calculateTotal()" %>
           </div>
           <div>
             <%= form.label :pork_unit_price, "Price per unit (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-            <%= form.number_field :pork_unit_price, step: 0.01, value: order.pork_unit_price || 60, id: "pork_unit_price",
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition-all duration-200 text-gray-900 bg-white" %>
+            <%= form.number_field :pork_unit_price, step: 0.01, value: order.pork_unit_price || Setting.instance.pork_unit_price, id: "pork_unit_price", readonly: order.new_record?,
+                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 #{'bg-gray-50 cursor-not-allowed' if order.new_record?}" %>
+            <% if order.new_record? %>
+              <p class="text-xs text-gray-500 mt-1">Price set from Settings</p>
+            <% end %>
           </div>
         </div>
       </div>
 
       <!-- Chicken Flavor -->
-      <div class="border-2 border-amber-200 rounded-2xl p-6 bg-gradient-to-br from-amber-50 to-amber-100/50 hover:shadow-lg transition-shadow duration-200">
+      <div class="border-2 rounded-2xl p-6 hover:shadow-lg transition-shadow duration-200" style="border-color: #ecfccb; background: linear-gradient(to bottom right, #ecfccb, rgba(236, 252, 203, 0.5));">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-3">
             <span class="text-3xl">🍗</span>
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Chicken Flavor</h3>
+              <h3 class="text-lg font-bold text-[#523519]">Chicken Flavor</h3>
               <p class="text-sm text-gray-600">Tasty chicken cookies for dogs</p>
             </div>
           </div>
           <div class="text-right bg-white rounded-xl px-4 py-3 shadow-sm">
             <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Subtotal</p>
-            <p class="text-xl font-bold text-amber-600" id="chicken_subtotal">฿0.00</p>
+            <p class="text-xl font-bold" id="chicken_subtotal" style="color: #365314;">฿0.00</p>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <%= form.label :chicken_quantity, "Quantity", class: "block text-sm font-semibold text-gray-700 mb-2" %>
             <%= form.number_field :chicken_quantity, min: 0, value: order.chicken_quantity || 0, id: "chicken_quantity",
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all duration-200 text-gray-900 bg-white" %>
+                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 bg-white",
+                style: "focus:border-color: #365314; focus:ring-color: #365314;",
+                oninput: "calculateTotal()", onchange: "calculateTotal()" %>
           </div>
           <div>
             <%= form.label :chicken_unit_price, "Price per unit (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-            <%= form.number_field :chicken_unit_price, step: 0.01, value: order.chicken_unit_price || 60, id: "chicken_unit_price",
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all duration-200 text-gray-900 bg-white" %>
+            <%= form.number_field :chicken_unit_price, step: 0.01, value: order.chicken_unit_price || Setting.instance.chicken_unit_price, id: "chicken_unit_price", readonly: order.new_record?,
+                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 #{'bg-gray-50 cursor-not-allowed' if order.new_record?}" %>
+            <% if order.new_record? %>
+              <p class="text-xs text-gray-500 mt-1">Price set from Settings</p>
+            <% end %>
           </div>
         </div>
       </div>
 
       <!-- Total Cost -->
-      <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-2xl p-6 border-2 border-indigo-300 shadow-xl">
+      <div class="rounded-2xl p-6 border-2 border-[#523519] shadow-xl" style="background-color: #523519;">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <p class="text-sm font-semibold text-indigo-100 uppercase tracking-wide mb-1">Total Cost</p>
-            <p class="text-xs text-indigo-200">Auto-calculated total amount</p>
+            <p class="text-sm font-semibold uppercase tracking-wide mb-1" style="color: #faf0e6;">TOTAL COST</p>
+            <p class="text-xs" style="color: #faf0e6;">Auto-calculated total amount</p>
           </div>
           <div class="text-right">
-            <p class="text-4xl font-extrabold text-white" id="total_display">฿0.00</p>
+            <p class="text-4xl font-extrabold" id="total_display" style="color: #faf0e6;">฿0.00</p>
           </div>
         </div>
         <%= form.hidden_field :total_cost, id: "total_cost", value: order.total_cost || 0 %>
@@ -179,12 +189,12 @@
   <!-- Status -->
   <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
     <div class="flex items-center gap-3 mb-6">
-      <div class="bg-purple-100 rounded-xl p-3">
-        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="rounded-xl p-3" style="background-color: #523519;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900">Order Status</h2>
+      <h2 class="text-2xl font-bold text-[#523519]">Order Status</h2>
     </div>
     
     <div>
@@ -200,17 +210,48 @@
   <!-- Action Buttons -->
   <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4">
     <%= link_to "Cancel", admin_orders_path, 
-        class: "px-8 py-3.5 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 font-semibold transition-all duration-200 text-center" %>
+        class: "px-8 py-3.5 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-[#f5ae69] hover:border-[#f5ae69] font-semibold transition-all duration-200 text-center" %>
     <%= form.submit order.new_record? ? "Create Order" : "Update Order", 
-        class: "px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer" %>
+        class: "px-8 py-3.5 bg-gradient-to-r from-[#bf9a73] to-[#d5b899] hover:bg-[#f5ae69] text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer" %>
   </div>
 
 <% end %>
 
 <script>
-  // Auto-calculate total cost
+  // Real-time calculation with visual feedback
+  let calculationTimeout;
+  
+  function formatCurrency(amount) {
+    return new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount);
+  }
+  
+  function animateValue(element, oldValue, newValue) {
+    if (!element) return;
+    
+    const oldNum = parseFloat(oldValue.replace(/[฿,]/g, '')) || 0;
+    const newNum = parseFloat(newValue.replace(/[฿,]/g, '')) || 0;
+    
+    if (oldNum === newNum) return;
+    
+    // Add flash animation
+    element.style.transition = 'all 0.3s ease';
+    element.style.transform = 'scale(1.05)';
+    element.style.color = '#365314';
+    
+    setTimeout(() => {
+      element.style.transform = 'scale(1)';
+      element.style.color = '';
+    }, 300);
+  }
+  
   function calculateTotal() {
-    // Get values
+    // Clear any pending timeout
+    clearTimeout(calculationTimeout);
+    
+    // Get values with better parsing
     const porkQty = parseFloat(document.getElementById('pork_quantity')?.value) || 0;
     const porkPrice = parseFloat(document.getElementById('pork_unit_price')?.value) || 0;
     const chickenQty = parseFloat(document.getElementById('chicken_quantity')?.value) || 0;
@@ -222,48 +263,131 @@
     const chickenSubtotal = chickenQty * chickenPrice;
     const total = porkSubtotal + chickenSubtotal + deliveryCost;
 
-    // Update displays
+    // Get elements
     const porkSubtotalEl = document.getElementById('pork_subtotal');
     const chickenSubtotalEl = document.getElementById('chicken_subtotal');
     const totalDisplayEl = document.getElementById('total_display');
     const totalCostEl = document.getElementById('total_cost');
-    
-    if (porkSubtotalEl) porkSubtotalEl.textContent = `฿${porkSubtotal.toFixed(2)}`;
-    if (chickenSubtotalEl) chickenSubtotalEl.textContent = `฿${chickenSubtotal.toFixed(2)}`;
-    if (totalDisplayEl) totalDisplayEl.textContent = `฿${total.toFixed(2)}`;
-    if (totalCostEl) totalCostEl.value = total.toFixed(2);
-
-    // Update breakdown
     const breakdownPork = document.getElementById('breakdown_pork');
     const breakdownChicken = document.getElementById('breakdown_chicken');
     const breakdownDelivery = document.getElementById('breakdown_delivery');
     const breakdownTotal = document.getElementById('breakdown_total');
     
-    if (breakdownPork) breakdownPork.textContent = `฿${porkSubtotal.toFixed(2)}`;
-    if (breakdownChicken) breakdownChicken.textContent = `฿${chickenSubtotal.toFixed(2)}`;
-    if (breakdownDelivery) breakdownDelivery.textContent = `฿${deliveryCost.toFixed(2)}`;
-    if (breakdownTotal) breakdownTotal.textContent = `฿${total.toFixed(2)}`;
+    // Store old values for animation
+    const oldPorkSubtotal = porkSubtotalEl?.textContent || '฿0.00';
+    const oldChickenSubtotal = chickenSubtotalEl?.textContent || '฿0.00';
+    const oldTotal = totalDisplayEl?.textContent || '฿0.00';
+    
+    // Format and update displays
+    const porkFormatted = `฿${formatCurrency(porkSubtotal)}`;
+    const chickenFormatted = `฿${formatCurrency(chickenSubtotal)}`;
+    const deliveryFormatted = `฿${formatCurrency(deliveryCost)}`;
+    const totalFormatted = `฿${formatCurrency(total)}`;
+    
+    // Update with animation
+    if (porkSubtotalEl) {
+      animateValue(porkSubtotalEl, oldPorkSubtotal, porkFormatted);
+      porkSubtotalEl.textContent = porkFormatted;
+      // Ensure color is maintained
+      porkSubtotalEl.style.color = '#b91c1c';
+    }
+    if (chickenSubtotalEl) {
+      animateValue(chickenSubtotalEl, oldChickenSubtotal, chickenFormatted);
+      chickenSubtotalEl.textContent = chickenFormatted;
+      // Ensure color is maintained
+      chickenSubtotalEl.style.color = '#365314';
+    }
+    if (totalDisplayEl) {
+      animateValue(totalDisplayEl, oldTotal, totalFormatted);
+      totalDisplayEl.textContent = totalFormatted;
+      // Ensure color is maintained
+      totalDisplayEl.style.color = '#faf0e6';
+    }
+    if (totalCostEl) {
+      totalCostEl.value = total.toFixed(2);
+    }
+
+    // Update breakdown
+    if (breakdownPork) breakdownPork.textContent = porkFormatted;
+    if (breakdownChicken) breakdownChicken.textContent = chickenFormatted;
+    if (breakdownDelivery) breakdownDelivery.textContent = deliveryFormatted;
+    if (breakdownTotal) {
+      breakdownTotal.textContent = totalFormatted;
+      // Highlight total when it changes
+      breakdownTotal.style.transition = 'all 0.3s ease';
+      breakdownTotal.style.fontWeight = 'bold';
+      breakdownTotal.style.color = '#365314';
+    }
   }
 
-  // Add event listeners when page loads
-  document.addEventListener('DOMContentLoaded', function() {
-    const fields = [
-      'pork_quantity',
-      'pork_unit_price',
-      'chicken_quantity',
-      'chicken_unit_price',
-      'delivery_cost'
-    ];
+  // Enhanced event listeners with real-time updates
+  function setupCalculationListeners() {
+    const quantityFields = ['pork_quantity', 'chicken_quantity'];
+    const priceFields = ['pork_unit_price', 'chicken_unit_price'];
+    const allFields = [...quantityFields, ...priceFields, 'delivery_cost'];
 
-    fields.forEach(fieldId => {
+    allFields.forEach(fieldId => {
       const field = document.getElementById(fieldId);
       if (field) {
-        field.addEventListener('input', calculateTotal);
-        field.addEventListener('change', calculateTotal);
+        // Immediate calculation for quantity fields (no debounce)
+        if (quantityFields.includes(fieldId)) {
+          field.addEventListener('input', function() {
+            calculateTotal(); // Immediate update for quantities
+          });
+          
+          field.addEventListener('keyup', function() {
+            calculateTotal(); // Also on keyup for better responsiveness
+          });
+        } else {
+          // Debounced calculation for price fields
+          field.addEventListener('input', function() {
+            clearTimeout(calculationTimeout);
+            calculationTimeout = setTimeout(calculateTotal, 100);
+          });
+        }
+        
+        // Also on change (for spinner clicks, paste, etc.)
+        field.addEventListener('change', function() {
+          calculateTotal(); // Immediate update on change
+        });
+        
+        // On focus - highlight the field
+        field.addEventListener('focus', function() {
+          this.style.borderColor = '#fecaca';
+          this.style.boxShadow = '0 0 0 3px rgba(254, 202, 202, 0.3)';
+        });
+        
+        // On blur - remove highlight and recalculate
+        field.addEventListener('blur', function() {
+          this.style.borderColor = '';
+          this.style.boxShadow = '';
+          calculateTotal(); // Final calculation
+        });
       }
     });
 
-    // Initial calculation
+    // Initial calculation immediately
     calculateTotal();
+  }
+
+  // Setup when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupCalculationListeners);
+  } else {
+    setupCalculationListeners();
+  }
+  
+  // Also trigger on Turbo navigation (for Rails Turbo)
+  document.addEventListener('turbo:load', function() {
+    setupCalculationListeners();
+  });
+  
+  // Fallback: recalculate on any field interaction
+  document.addEventListener('input', function(e) {
+    if (e.target.id && ['pork_quantity', 'chicken_quantity', 'pork_unit_price', 'chicken_unit_price', 'delivery_cost'].includes(e.target.id)) {
+      if (['pork_quantity', 'chicken_quantity'].includes(e.target.id)) {
+        calculateTotal(); // Immediate for quantities
+      }
+    }
   });
 </script>

@@ -30,16 +30,26 @@ class Order < ApplicationRecord
   private
 
   def set_defaults
+    settings = Setting.instance
     self.status ||= :pending
     self.delivery_channel ||= :home_delivery
     self.pork_quantity ||= 0
     self.chicken_quantity ||= 0
+    self.pork_unit_price ||= settings.pork_unit_price
+    self.chicken_unit_price ||= settings.chicken_unit_price
+    self.delivery_cost ||= settings.default_delivery_cost
   end
 
   def calculate_total
-    pork_total = (pork_quantity || 0) * 60.0
-    chicken_total = (chicken_quantity || 0) * 60.0
-    self.total_cost = pork_total + chicken_total
+    settings = Setting.instance
+    pork_price = pork_unit_price || settings.pork_unit_price
+    chicken_price = chicken_unit_price || settings.chicken_unit_price
+    
+    pork_total = (pork_quantity || 0) * pork_price.to_f
+    chicken_total = (chicken_quantity || 0) * chicken_price.to_f
+    delivery = delivery_cost || 0
+    
+    self.total_cost = pork_total + chicken_total + delivery.to_f
   end
 
   def generate_order_number

@@ -11,6 +11,11 @@ class Admin::OrdersController < ApplicationController
   
     def new
       @order = Order.new
+      @settings = Setting.instance
+      # Set default prices from settings
+      @order.pork_unit_price = @settings.pork_unit_price
+      @order.chicken_unit_price = @settings.chicken_unit_price
+      @order.delivery_cost = @settings.default_delivery_cost
     end
   
     def create
@@ -53,9 +58,14 @@ class Admin::OrdersController < ApplicationController
         :customer_phone,
         :customer_line_id,
         :customer_address,
+        :order_date,
         :delivery_date,
+        :delivery_channel,
+        :delivery_cost,
         :pork_quantity,
+        :pork_unit_price,
         :chicken_quantity,
+        :chicken_unit_price,
         :total_cost,
         :status,
         :notes

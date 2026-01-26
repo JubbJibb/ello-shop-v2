@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
-/* Ellö Brand Color Palette - Warm Brown/Beige Theme */
+/* Ellö Brand Color Palette */
 :root {
-  /* Primary Colors from Banner */
-  --color-primary-bg: #D5B899;      /* Light brown/tan background */
-  --color-primary-dark: #8B6F55;     /* Darker brown for accents */
-  --color-primary-darker: #6C4E33;   /* Darkest brown */
-  --color-cream: #F0E6D0;            /* Creamy yellow/beige for text */
-  --color-golden: #C9A05C;           /* Golden-brown for dog bones */
-  --color-golden-dark: #B08B4E;      /* Darker golden-brown */
+  /* Primary Colors */
+  --color-primary: #d5b899;         /* Main primary color */
+  --color-primary-dark: #bf9a73;    /* Darker primary */
+  
+  /* Accent Colors */
+  --color-lime-100: #ecfccb;        /* Lime-100 */
+  --color-lime-900: #365314;        /* Lime-900 */
+  --color-red-200: #fecaca;         /* Red-200 */
+  --color-red-700: #b91c1c;         /* Red-700 */
   
   /* UI Colors */
   --color-white: #FFFFFF;
@@ -20,7 +22,34 @@
 }
 
 body {
-  background-color: var(--color-base-100);
+  background-color: #faf0e6;
+  /* Fallback gradient with new colors */
+  background-image: linear-gradient(to bottom right, #faf0e6, #faf0e6, #faf0e6);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Background image with overlay - Add your image to app/assets/images/background.jpg */
+body.body-with-bg {
+  /* Try to load background image from assets */
+  background-image: 
+    linear-gradient(to bottom right, rgba(250, 240, 230, 0.75), rgba(250, 240, 230, 0.75), rgba(250, 240, 230, 0.75)),
+    url('/assets/background.jpg'),
+    url('/background.jpg'),
+    linear-gradient(to bottom right, #faf0e6, #faf0e6, #faf0e6);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* For mobile devices, use scroll instead of fixed for better performance */
+@media (max-width: 768px) {
+  body.body-with-bg {
+    background-attachment: scroll;
+  }
 }
 
 /* Custom animations */
@@ -44,4 +73,52 @@ body {
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+
+/* Real-time calculation animations */
+@keyframes pulse-calculate {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.calculating {
+  animation: pulse-calculate 0.3s ease-in-out;
+}
+
+/* Number input styling for better UX */
+input[type="number"]:focus,
+input[type="text"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #f5ae69 !important;
+  box-shadow: 0 0 0 3px rgba(245, 174, 105, 0.3) !important;
+}
+
+input[type="number"]:hover,
+input[type="text"]:hover,
+input[type="date"]:hover,
+textarea:hover,
+select:hover {
+  border-color: #f5ae69 !important;
+}
+
+/* Real-time update highlight */
+.value-updated {
+  background: linear-gradient(90deg, transparent, rgba(191, 154, 115, 0.1), transparent);
+  animation: highlight-update 0.5s ease-out;
+}
+
+@keyframes highlight-update {
+  0% {
+    background-position: -100% 0;
+  }
+  100% {
+    background-position: 100% 0;
+  }
 }

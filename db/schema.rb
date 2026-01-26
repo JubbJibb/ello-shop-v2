@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_23_133053) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_26_072651) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_23_133053) do
     t.string "flavor"
     t.string "name"
     t.decimal "price"
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.decimal "chicken_unit_price", precision: 10, scale: 2, default: "60.0"
+    t.datetime "created_at", null: false
+    t.decimal "default_delivery_cost", precision: 10, scale: 2, default: "0.0"
+    t.decimal "pork_unit_price", precision: 10, scale: 2, default: "60.0"
     t.datetime "updated_at", null: false
   end
 

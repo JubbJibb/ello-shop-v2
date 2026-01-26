@@ -2,26 +2,21 @@
   <!-- Banner Image Section -->
   <div class="w-full bg-[#D5B899] relative overflow-hidden" style="background-color: #D5B899;">
     <div class="w-full h-auto">
-      <%= image_tag 'banner.jpg', alt: 'Ellö - Homemade Cookies for Dog', class: 'w-full h-auto object-cover', style: 'max-height: 200px; object-fit: cover;' rescue image_tag('banner.png', alt: 'Ellö - Homemade Cookies for Dog', class: 'w-full h-auto object-cover', style: 'max-height: 200px; object-fit: cover;') rescue tag.div(class: 'w-full h-48 bg-[#D5B899] flex items-center justify-center', style: 'background-color: #D5B899; background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(139, 111, 85, 0.1) 10px, rgba(139, 111, 85, 0.1) 20px);') do %>
-        <div class="text-center">
-          <h1 class="text-5xl font-bold text-white mb-2" style="font-family: 'Brush Script MT', cursive; text-shadow: 2px 2px 4px rgba(108, 78, 51, 0.5);">Ellö</h1>
-          <p class="text-[#F0E6D0] text-lg font-semibold tracking-wider">HOMEMADE COOKIES FOR DOG</p>
-        </div>
-      <% end %>
+      <%= image_tag 'NewBanner.png', alt: 'Ellö - Homemade Cookies for Dog', class: 'w-full h-auto object-cover', style: 'max-height: 250px; object-fit: cover;' %>
     </div>
   </div>
 
   <!-- Header with Action Button -->
-  <div class="bg-gradient-to-r from-[#8B6F55] to-[#6C4E33] shadow-2xl">
+  <div class="bg-gradient-to-r from-[#bf9a73] to-[#d5b899] shadow-2xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-yellow-700 mb-1 tracking-tight">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#523519] mb-1 tracking-tight">
             Order Management System
           </h2>
-          <p class="text-yellow-900 text-sm font-medium">Manage your dog cookie orders</p>
+          <p class="text-[#365314] text-sm font-medium">Manage your dog cookie orders</p>
         </div>
-        <%= link_to new_admin_order_path, class: "group inline-flex items-center gap-2 px-6 py-3.5 bg-white text-[#8B6F55] rounded-xl hover:bg-[#F0E6D0] transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5" do %>
+        <%= link_to new_admin_order_path, class: "group inline-flex items-center gap-2 px-6 py-3.5 bg-white text-[#bf9a73] rounded-xl hover:bg-[#f5ae69] transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5" do %>
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover:rotate-90 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
           </svg>
@@ -36,15 +31,15 @@
     <!-- Modern Stats Cards with Warm Brown Theme -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <!-- Total Orders Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#E8DDD0] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-[#8B6F55] uppercase tracking-wide mb-2">Total Orders</p>
-            <p class="text-3xl font-bold text-[#6C4E33]"><%= @orders.count %></p>
-            <p class="text-xs text-[#8B6F55] mt-1 opacity-70">All time</p>
+            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
+            <p class="text-3xl font-bold text-[#365314]"><%= @orders.count %></p>
+            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
           </div>
-          <div class="bg-gradient-to-br from-[#C9A05C] to-[#B08B4E] rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md">
-            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
           </div>
@@ -52,15 +47,15 @@
       </div>
 
       <!-- Preparing Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#E8DDD0] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-[#8B6F55] uppercase tracking-wide mb-2">Preparing</p>
-            <p class="text-3xl font-bold text-[#C9A05C]"><%= @orders.where(status: 'preparing').count %></p>
-            <p class="text-xs text-[#8B6F55] mt-1 opacity-70">In progress</p>
+            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Preparing</p>
+            <p class="text-3xl font-bold text-[#d5b899]"><%= @orders.where(status: 'preparing').count %></p>
+            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">In progress</p>
           </div>
-          <div class="bg-gradient-to-br from-[#D5B899] to-[#C9A05C] rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md">
-            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
             </svg>
           </div>
@@ -68,15 +63,15 @@
       </div>
 
       <!-- Delivered Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#E8DDD0] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-[#8B6F55] uppercase tracking-wide mb-2">Delivered</p>
-            <p class="text-3xl font-bold text-[#8B6F55]"><%= @orders.where(status: 'delivered').count %></p>
-            <p class="text-xs text-[#8B6F55] mt-1 opacity-70">Completed</p>
+            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Delivered</p>
+            <p class="text-3xl font-bold text-[#365314]"><%= @orders.where(status: 'delivered').count %></p>
+            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Completed</p>
           </div>
-          <div class="bg-gradient-to-br from-[#8B6F55] to-[#6C4E33] rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md">
-            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </div>
@@ -84,15 +79,15 @@
       </div>
 
       <!-- Revenue Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#E8DDD0] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-[#8B6F55] uppercase tracking-wide mb-2">Revenue</p>
-            <p class="text-3xl font-bold text-[#6C4E33]">฿<%= format_currency(@orders.sum(:total_cost) || 0) %></p>
-            <p class="text-xs text-[#8B6F55] mt-1 opacity-70">Total sales</p>
+            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Revenue</p>
+            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@orders.sum(:total_cost) || 0) %></p>
+            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Total sales</p>
           </div>
-          <div class="bg-gradient-to-br from-[#C9A05C] to-[#8B6F55] rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md">
-            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </div>
@@ -103,74 +98,74 @@
 
 
     <!-- Modern Orders Table -->
-    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-[#E8DDD0]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-[#E8DDD0]">
-          <thead class="bg-gradient-to-r from-[#F0E6D0] to-[#E8DDD0]">
+          <thead class="bg-gradient-to-r from-[#ecfccb] to-[#d5b899]">
             <tr>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Order #</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Date</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Customer</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Pork</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Chicken</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Total</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Status</th>
-              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#6C4E33] uppercase tracking-wider">Actions</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Order #</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Date</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Customer</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Pork</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Chicken</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Total</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Status</th>
+              <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-[#E8DDD0]">
+          <tbody class="bg-white divide-y divide-[#ecfccb]">
             <% if @orders.any? %>
               <% @orders.each_with_index do |order, index| %>
-                <tr class="hover:bg-[#F0E6D0]/30 transition-colors duration-200 group">
+                <tr class="hover:bg-[#f5ae69]/30 transition-colors duration-200 group">
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm font-bold text-[#8B6F55] font-mono"><%= order.order_number %></div>
+                    <div class="text-sm font-bold text-[#bf9a73] font-mono"><%= order.order_number %></div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm text-[#6C4E33]"><%= order.delivery_date&.strftime('%d/%m/%Y') || 'N/A' %></div>
+                    <div class="text-sm text-[#365314]"><%= order.delivery_date&.strftime('%d/%m/%Y') || 'N/A' %></div>
                   </td>
                   <td class="px-6 py-4">
-                    <div class="text-sm font-semibold text-[#6C4E33]"><%= order.customer_name %></div>
-                    <div class="text-xs text-[#8B6F55] mt-0.5 truncate max-w-xs"><%= truncate(order.customer_address || 'No address', length: 30) %></div>
+                    <div class="text-sm font-semibold text-[#365314]"><%= order.customer_name %></div>
+                    <div class="text-xs text-[#bf9a73] mt-0.5 truncate max-w-xs"><%= truncate(order.customer_address || 'No address', length: 30) %></div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F0E6D0] text-[#8B6F55] border border-[#E8DDD0]">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-200 text-red-900 border border-[#d5b899]">
                       <span class="text-sm font-semibold"><%= order.pork_quantity.to_i %></span>
                       <span class="text-xs">🥓</span>
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F0E6D0] text-[#8B6F55] border border-[#E8DDD0]">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-lime-100 text-lime-900 border border-[#d5b899]">
                       <span class="text-sm font-semibold"><%= order.chicken_quantity.to_i %></span>
                       <span class="text-xs">🍗</span>
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm font-bold text-[#6C4E33]">฿<%= format_currency(order.total_cost || 0.0) %></div>
+                    <div class="text-sm font-bold text-[#365314]">฿<%= format_currency(order.total_cost || 0.0) %></div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <% case order.status %>
                     <% when 'pending' %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E6D0] text-[#C9A05C] border border-[#E8DDD0]">
-                        <span class="w-1.5 h-1.5 bg-[#C9A05C] rounded-full mr-1.5"></span>
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700 border border-yellow-200">
+                        <span class="w-1.5 h-1.5 bg-yellow-700 rounded-full mr-1.5"></span>
                         Pending
                       </span>
                     <% when 'preparing' %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E6D0] text-[#D5B899] border border-[#E8DDD0]">
-                        <span class="w-1.5 h-1.5 bg-[#D5B899] rounded-full mr-1.5"></span>
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-700 border border-sky-200">
+                        <span class="w-1.5 h-1.5 bg-sky-700 rounded-full mr-1.5"></span>
                         Preparing
                       </span>
                     <% when 'ready' %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E6D0] text-[#B08B4E] border border-[#E8DDD0]">
-                        <span class="w-1.5 h-1.5 bg-[#B08B4E] rounded-full mr-1.5"></span>
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-200 text-orange-500 border border-orange-300">
+                        <span class="w-1.5 h-1.5 bg-orange-500 rounded-full mr-1.5"></span>
                         Ready
                       </span>
                     <% when 'delivered' %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#E8DDD0] text-[#8B6F55] border border-[#D5B899]">
-                        <span class="w-1.5 h-1.5 bg-[#8B6F55] rounded-full mr-1.5"></span>
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 bg-emerald-700 rounded-full mr-1.5"></span>
                         Delivered
                       </span>
                     <% else %>
-                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F0E6D0] text-[#8B6F55] border border-[#E8DDD0]">
+                      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
                         <%= order.status&.capitalize || 'Unknown' %>
                       </span>
                     <% end %>
@@ -178,7 +173,7 @@
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="flex items-center gap-2">
                       <%= link_to admin_order_path(order), 
-                          class: 'p-2 text-[#8B6F55] hover:text-[#6C4E33] hover:bg-[#F0E6D0] rounded-lg transition-all duration-200 group-hover:scale-110', 
+                          class: 'p-2 text-[#bf9a73] hover:text-[#523519] hover:bg-[#f5ae69] rounded-lg transition-all duration-200 group-hover:scale-110', 
                           title: 'View' do %>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -187,7 +182,7 @@
                       <% end %>
                       
                       <%= link_to edit_admin_order_path(order), 
-                          class: 'p-2 text-[#8B6F55] hover:text-[#6C4E33] hover:bg-[#F0E6D0] rounded-lg transition-all duration-200 group-hover:scale-110', 
+                          class: 'p-2 text-[#bf9a73] hover:text-[#523519] hover:bg-[#f5ae69] rounded-lg transition-all duration-200 group-hover:scale-110', 
                           title: 'Edit' do %>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -197,7 +192,7 @@
                       <%= button_to admin_order_path(order), 
                           method: :delete, 
                           form: { data: { turbo_confirm: 'Are you sure you want to delete this order?' }, class: 'inline' },
-                          class: 'p-2 text-[#8B6F55] hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 group-hover:scale-110 border-0 bg-transparent cursor-pointer', 
+                          class: 'p-2 text-[#bf9a73] hover:text-[#b91c1c] hover:bg-[#f5ae69] rounded-lg transition-all duration-200 group-hover:scale-110 border-0 bg-transparent cursor-pointer', 
                           title: 'Delete' do %>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -216,7 +211,7 @@
                     </svg>
                     <p class="text-gray-500 text-lg font-medium">No orders yet</p>
                     <p class="text-gray-400 text-sm mt-1">Create your first order to get started</p>
-                    <%= link_to new_admin_order_path, class: "mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#8B6F55] text-white rounded-lg hover:bg-[#6C4E33] transition-colors font-medium shadow-md" do %>
+                    <%= link_to new_admin_order_path, class: "mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#bf9a73] text-white rounded-lg hover:bg-[#f5ae69] transition-colors font-medium shadow-md" do %>
                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                       </svg>
