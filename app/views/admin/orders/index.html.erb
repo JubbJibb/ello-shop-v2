@@ -192,13 +192,7 @@
                     <div class="relative inline-block" data-controller="status-dropdown">
                       <% 
                         # Build filter params for redirect
-                        filter_params = {}
-                        filter_params[:start_date] = @start_date&.strftime('%Y-%m-%d') if @start_date
-                        filter_params[:end_date] = @end_date&.strftime('%Y-%m-%d') if @end_date
-                        filter_params[:status] = @status_filter if @status_filter.present?
-                        filter_params[:page] = @page if @page > 1
-                        filter_params[:sort_by] = @sort_by if @sort_by.present?
-                        filter_params[:sort_direction] = @sort_direction if @sort_direction.present?
+                        filter_params = build_filter_params(@start_date, @end_date, @status_filter, @page, @sort_by, @sort_direction)
                       %>
                       <button type="button" 
                               data-action="click->status-dropdown#toggle"

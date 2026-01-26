@@ -1,4 +1,4 @@
-class Admin::SettingsController < ApplicationController
+class Admin::SettingController < ApplicationController
   before_action :set_setting
 
   def show

@@ -1,18 +1,20 @@
 class Admin::CostsController < ApplicationController
+  include Filterable
+
   before_action :set_cost, only: [:show, :edit, :update, :destroy]
-  
+
   def index
-    # Date range filtering
+    # Date range filtering (default to last 30 days)
     @start_date = params[:start_date].present? ? Date.parse(params[:start_date]) : 30.days.ago.to_date
     @end_date = params[:end_date].present? ? Date.parse(params[:end_date]) : Date.today
-    
+
     # Filter costs by date range
     @costs = Cost.by_date_range(@start_date, @end_date).recent
-    
+
     # Calculate summary by category
     @category_totals = Cost.category_totals(start_date: @start_date, end_date: @end_date)
     @total_amount = Cost.total_amount(start_date: @start_date, end_date: @end_date)
-    
+
     # Get all costs for total summary (not filtered by date)
     @all_category_totals = Cost.category_totals
     @all_total_amount = Cost.total_amount
