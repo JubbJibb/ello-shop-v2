@@ -12,12 +12,29 @@ class Admin::DashboardController < ApplicationController
     # Build timeline data
     @timeline_data = TimelineBuilder.build(filtered_orders, @start_date, @end_date)
     
-    # Calculate statistics
+    # Calculate order statistics
     @total_orders = @orders.count
     @pending_count = @orders.where(status: :pending).count
     @preparing_count = @orders.where(status: :preparing).count
     @ready_count = @orders.where(status: :ready).count
     @delivered_count = @orders.where(status: :delivered).count
-    @total_revenue = @orders.sum(:total_cost) || 0
+    
+    # Calculate revenue (overall and by product)
+    @total_revenue = RevenueCalculator.total_revenue(@orders)
+    @pork_revenue = RevenueCalculator.pork_revenue(@orders)
+    @chicken_revenue = RevenueCalculator.chicken_revenue(@orders)
+    @delivery_revenue = RevenueCalculator.delivery_revenue(@orders)
+    
+    # Calculate amount sold (quantities)
+    @total_pork_sold = @orders.sum(:pork_quantity) || 0
+    @total_chicken_sold = @orders.sum(:chicken_quantity) || 0
+    @total_products_sold = @total_pork_sold + @total_chicken_sold
+    
+    # Calculate costs (overall and by category)
+    @total_cost = Cost.total_amount
+    @production_cost = Cost.where(category: 'production_cost').sum(:amount)
+    @packaging_cost = Cost.where(category: 'packaging_cost').sum(:amount)
+    @bubble_wrap_cost = Cost.where(category: 'bubble_wrap_cost').sum(:amount)
+    @moisture_bag_cost = Cost.where(category: 'moisture_bag_cost').sum(:amount)
   end
 end

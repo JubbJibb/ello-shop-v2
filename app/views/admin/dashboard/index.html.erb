@@ -44,8 +44,50 @@
       <% end %>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+    <!-- Revenue & Sales Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+      <!-- Total Revenue -->
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Revenue</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@total_revenue) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
+        </div>
+      </div>
+
+<!-- Total Cost -->
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Cost</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-red-700">฿<%= format_currency(@total_cost) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All expenses</p>
+        </div>
+      </div>
+      <!-- Total Products Sold -->
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Sold</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]"><%= @total_products_sold %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Products</p>
+        </div>
+      </div>
+
+  
       <!-- Total Orders -->
       <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
@@ -56,11 +98,95 @@
         <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
         <div class="mt-auto">
           <p class="text-3xl font-bold text-[#365314]"><%= @total_orders %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Breakdown Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- Pork Product Stats -->
+      <div class="bg-white rounded-2xl shadow-xl p-6 border-2 border-red-200" style="background: linear-gradient(135deg, #FFFFFF 0%, #FEF2F2 100%);">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="rounded-xl p-3 bg-red-200">
+            <svg class="w-6 h-6 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-red-700">Pork Product</h3>
+        </div>
+        
+        <div class="space-y-4">
+          <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+            <span class="text-sm font-semibold text-red-700">Revenue</span>
+            <span class="text-lg font-bold text-red-900">฿<%= format_currency(@pork_revenue) %></span>
+          </div>
+          <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+            <span class="text-sm font-semibold text-red-700">Amount Sold</span>
+            <span class="text-lg font-bold text-red-900"><%= @total_pork_sold %> units</span>
+          </div>
         </div>
       </div>
 
+      <!-- Chicken Product Stats -->
+      <div class="bg-white rounded-2xl shadow-xl p-6 border-2 border-lime-200" style="background: linear-gradient(135deg, #FFFFFF 0%, #F7FEE7 100%);">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="rounded-xl p-3 bg-lime-100">
+            <svg class="w-6 h-6 text-lime-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-lime-900">Chicken Product</h3>
+        </div>
+        
+        <div class="space-y-4">
+          <div class="flex justify-between items-center p-3 bg-lime-50 rounded-lg">
+            <span class="text-sm font-semibold text-lime-900">Revenue</span>
+            <span class="text-lg font-bold text-lime-900">฿<%= format_currency(@chicken_revenue) %></span>
+          </div>
+          <div class="flex justify-between items-center p-3 bg-lime-50 rounded-lg">
+            <span class="text-sm font-semibold text-lime-900">Amount Sold</span>
+            <span class="text-lg font-bold text-lime-900"><%= @total_chicken_sold %> units</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cost Breakdown Section -->
+    <div class="bg-white rounded-2xl shadow-xl p-6 mb-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="rounded-xl p-3" style="background-color: #523519;">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-[#523519]">Cost Breakdown</h3>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <p class="text-sm font-semibold text-gray-600 mb-1">Production Cost</p>
+          <p class="text-xl font-bold text-gray-900">฿<%= format_currency(@production_cost) %></p>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <p class="text-sm font-semibold text-gray-600 mb-1">Packaging Cost</p>
+          <p class="text-xl font-bold text-gray-900">฿<%= format_currency(@packaging_cost) %></p>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <p class="text-sm font-semibold text-gray-600 mb-1">ค่าบับเบิ้ล</p>
+          <p class="text-xl font-bold text-gray-900">฿<%= format_currency(@bubble_wrap_cost) %></p>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <p class="text-sm font-semibold text-gray-600 mb-1">ค่าซองกันชื้น</p>
+          <p class="text-xl font-bold text-gray-900">฿<%= format_currency(@moisture_bag_cost) %></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Status Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
       <!-- Pending -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-yellow-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #FEF9E7 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -73,7 +199,7 @@
       </div>
 
       <!-- Preparing -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-sky-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
@@ -86,7 +212,7 @@
       </div>
 
       <!-- Ready -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-orange-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #FFF4E6 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -99,7 +225,7 @@
       </div>
 
       <!-- Delivered -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-emerald-200 group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);">
         <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -108,6 +234,19 @@
         <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Delivered</p>
         <div class="mt-auto">
           <p class="text-3xl font-bold text-emerald-700"><%= @delivered_count %></p>
+        </div>
+      </div>
+
+      <!-- Total Orders -->
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]"><%= @total_orders %></p>
         </div>
       </div>
     </div>
