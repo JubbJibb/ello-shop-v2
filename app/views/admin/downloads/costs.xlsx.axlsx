@@ -1,0 +1,66 @@
+wb = xlsx_package.workbook
+wb.styles do |s|
+  header_style = s.add_style(
+    bg_color: "D5B899",
+    fg_color: "FFFFFF",
+    b: true,
+    alignment: { horizontal: :center, vertical: :center },
+    border: { style: :thin, color: "000000" }
+  )
+  
+  title_style = s.add_style(
+    bg_color: "523519",
+    fg_color: "FAF0E6",
+    b: true,
+    sz: 14,
+    alignment: { horizontal: :center, vertical: :center }
+  )
+  
+  cell_style = s.add_style(
+    alignment: { horizontal: :left, vertical: :center },
+    border: { style: :thin, color: "CCCCCC" }
+  )
+  
+  number_style = s.add_style(
+    alignment: { horizontal: :right, vertical: :center },
+    border: { style: :thin, color: "CCCCCC" },
+    format_code: "#,##0.00"
+  )
+
+  wb.add_worksheet(name: "Costs") do |sheet|
+    # Title Row
+    sheet.add_row ["Ellö Shop - Costs Export"], style: title_style
+    sheet.add_row ["Generated: #{Time.current.strftime('%B %d, %Y at %I:%M %p')}"], style: cell_style
+    sheet.add_row [] # Empty row
+    
+    # Headers
+    headers = ["Date", "Category", "Amount (฿)", "Description"]
+    sheet.add_row headers, style: header_style
+    
+    # Data Rows
+    @costs.each do |cost|
+      sheet.add_row [
+        cost.expense_date.strftime('%Y-%m-%d'),
+        cost.category_display_name,
+        cost.amount,
+        cost.description || ''
+      ], style: cell_style
+    end
+    
+    # Summary Section
+    sheet.add_row []
+    sheet.add_row ["Summary by Category"], style: title_style
+    
+    category_totals = Cost.category_totals
+    sheet.add_row ["Category", "Total Amount (฿)"], style: header_style
+    
+    category_totals.each do |category, total|
+      sheet.add_row [category, total], style: cell_style
+    end
+    
+    sheet.add_row ["Total All Costs", @costs.sum(:amount)], style: header_style
+    
+    # Auto-size columns
+    sheet.column_widths 12, 25, 15, 40
+  end
+end

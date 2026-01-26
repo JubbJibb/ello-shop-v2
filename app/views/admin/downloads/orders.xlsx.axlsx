@@ -1,0 +1,71 @@
+wb = xlsx_package.workbook
+wb.styles do |s|
+  header_style = s.add_style(
+    bg_color: "D5B899",
+    fg_color: "FFFFFF",
+    b: true,
+    alignment: { horizontal: :center, vertical: :center },
+    border: { style: :thin, color: "000000" }
+  )
+  
+  title_style = s.add_style(
+    bg_color: "523519",
+    fg_color: "FAF0E6",
+    b: true,
+    sz: 14,
+    alignment: { horizontal: :center, vertical: :center }
+  )
+  
+  cell_style = s.add_style(
+    alignment: { horizontal: :left, vertical: :center },
+    border: { style: :thin, color: "CCCCCC" }
+  )
+  
+  number_style = s.add_style(
+    alignment: { horizontal: :right, vertical: :center },
+    border: { style: :thin, color: "CCCCCC" },
+    format_code: "#,##0.00"
+  )
+
+  wb.add_worksheet(name: "Orders") do |sheet|
+    # Title Row
+    sheet.add_row ["Ellö Shop - Orders Export"], style: title_style
+    sheet.add_row ["Generated: #{Time.current.strftime('%B %d, %Y at %I:%M %p')}"], style: cell_style
+    sheet.add_row [] # Empty row
+    
+    # Headers
+    headers = [
+      "Order #", "Order Date", "Delivery Date", "Customer Name", 
+      "Customer Address", "Pork Qty", "Pork Price", "Chicken Qty", 
+      "Chicken Price", "Delivery Cost", "Total Cost", "Status", "Delivery Channel", "Notes"
+    ]
+    sheet.add_row headers, style: header_style
+    
+    # Data Rows
+    @orders.each do |order|
+      sheet.add_row [
+        order.order_number,
+        order.order_date&.strftime('%Y-%m-%d'),
+        order.delivery_date&.strftime('%Y-%m-%d'),
+        order.customer_name,
+        order.customer_address,
+        order.pork_quantity || 0,
+        order.pork_unit_price || 0,
+        order.chicken_quantity || 0,
+        order.chicken_unit_price || 0,
+        order.delivery_cost || 0,
+        order.total_cost || 0,
+        order.status&.humanize,
+        order.delivery_channel&.humanize,
+        order.notes
+      ], style: cell_style
+    end
+    
+    # Summary Row
+    sheet.add_row []
+    sheet.add_row ["Total Orders: #{@orders.count}", nil, nil, nil, nil, nil, nil, nil, nil, nil, "Total Revenue: ฿#{@orders.sum(:total_cost) || 0}"], style: header_style
+    
+    # Auto-size columns
+    sheet.column_widths 15, 12, 12, 20, 30, 10, 12, 10, 12, 12, 12, 12, 15, 30
+  end
+end

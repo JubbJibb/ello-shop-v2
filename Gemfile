@@ -67,3 +67,6 @@ end
 
 # Tailwind CSS for Rails
 gem "tailwindcss-rails"
+
+# Excel export
+gem "caxlsx_rails"

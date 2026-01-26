@@ -5,6 +5,8 @@ Rails.application.routes.draw do
     resource :setting, only: [:show, :edit, :update]
     get 'dashboard', to: 'dashboards#index', as: 'dashboard'
     get 'margin', to: 'margins#index', as: 'margin'
+    get 'downloads/orders', to: 'downloads#orders', as: 'download_orders', format: 'xlsx'
+    get 'downloads/costs', to: 'downloads#costs', as: 'download_costs', format: 'xlsx'
     root "dashboards#index"
   end
   
