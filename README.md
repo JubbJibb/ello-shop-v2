@@ -392,6 +392,13 @@ All routes follow REST conventions:
 - Form submissions
 - Navigation flows
 
+#### End-to-End Tests (Playwright)
+- Browser-based testing with Playwright
+- Cross-browser testing (Chromium, Firefox, WebKit)
+- Visual regression testing
+- User interaction flows
+- Chart and UI component testing
+
 ### Code Organization Principles
 
 #### Separation of Concerns
@@ -448,6 +455,7 @@ app/
 | **Importmap** | JavaScript Module Management |
 | **Kamal** | Docker-based Deployment |
 | **Solid Cache/Queue/Cable** | Database-backed adapters |
+| **Playwright** | End-to-End Testing Framework |
 
 ### Key Gems
 - `pg` - PostgreSQL adapter
@@ -456,6 +464,11 @@ app/
 - `stimulus-rails` - Hotwire Stimulus integration
 - `image_processing` - Image variant processing
 - `caxlsx_rails` - Excel file generation and export (via `caxlsx` gem)
+
+### Testing Tools
+- `capybara` - System testing framework
+- `selenium-webdriver` - Browser automation
+- `@playwright/test` - Modern E2E testing framework
 
 ---
 
@@ -633,8 +646,11 @@ This creates the singleton settings record with default values.
 #### 5. Install JavaScript Dependencies
 
 ```bash
-# Install npm packages (if needed)
+# Install npm packages
 npm install
+
+# Install Playwright browsers (for E2E testing)
+npx playwright install
 ```
 
 #### 6. Precompile Assets (Optional)
@@ -684,6 +700,44 @@ For production, set these environment variables:
 ELLO_SHOP_V2_DATABASE_PASSWORD=your_password
 RAILS_MAX_THREADS=5
 ```
+
+### Running Tests
+
+#### Unit and Integration Tests
+
+```bash
+# Run all tests
+bin/rails test
+
+# Run specific test file
+bin/rails test test/models/order_test.rb
+
+# Run system tests
+bin/rails test:system
+```
+
+#### End-to-End Tests (Playwright)
+
+```bash
+# Run all E2E tests
+npm run test:e2e
+
+# Run tests in UI mode (interactive)
+npm run test:e2e:ui
+
+# Run tests in headed mode (see browser)
+npm run test:e2e:headed
+
+# Run tests in debug mode
+npm run test:e2e:debug
+
+# Run specific test file
+npx playwright test e2e/orders.spec.js
+```
+
+**Note:** E2E tests require:
+- Test database to be set up: `RAILS_ENV=test bin/rails db:test:prepare`
+- Rails server will start automatically during tests (configured in `playwright.config.js`)
 
 ### Troubleshooting
 

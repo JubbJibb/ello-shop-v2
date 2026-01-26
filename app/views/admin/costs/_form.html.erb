@@ -1,4 +1,4 @@
-<%= form_with(model: [:admin, cost], local: true, class: "space-y-6") do |form| %>
+<%= form_with(model: [:admin, cost], local: true, class: "space-y-6", data: { turbo: false }) do |form| %>
   <% if cost.errors.any? %>
     <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-6 py-4 rounded-lg shadow-xl mb-6">
       <div class="flex">
@@ -23,34 +23,162 @@
     </div>
   <% end %>
 
-  <!-- Category Selection -->
-  <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+  <!-- Main Category Selection -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
     <div class="flex items-center gap-3 mb-6">
       <div class="rounded-xl p-3" style="background-color: #523519;">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-[#523519]">Cost Category</h2>
+      <h2 class="text-2xl font-bold text-[#523519]">Main Category</h2>
     </div>
     
     <div>
-      <%= form.label :category, "Category", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-      <%= form.select :category, 
+      <%= form.label :main_category, "Select Main Category", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+      <% main_category_class = "w-full px-4 py-3 border-2 #{cost.errors[:category].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+      <% 
+        # Determine selected category
+        selected_category = if defined?(@preselected_category) && @preselected_category.present?
+          @preselected_category
+        elsif cost.cookie_cost?
+          'cookie'
+        elsif cost.marketing_cost?
+          'marketing'
+        elsif cost.new_record?
+          ''
+        else
+          'packaging'
+        end
+      %>
+      <%= select_tag :main_category, 
           options_for_select([
-            ['Production Cost', 'production_cost'],
-            ['Packaging Cost', 'packaging_cost'],
-            ['Bubble Wrap Cost', 'bubble_wrap_cost'],
-            ['Moisture Bag Cost', 'moisture_bag_cost']
-          ], cost.category),
-          { prompt: 'Select a category' },
-          { required: true,
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-gray-900 bg-white" } %>
+            ['Cookie Cost (ต้นทุนค่าคุกกี้)', 'cookie'],
+            ['Packaging & Others (ค่าแพคเกจและอื่นๆ)', 'packaging'],
+            ['Marketing (ค่า Marketing)', 'marketing']
+          ], selected_category),
+          { 
+            id: 'main_category_select',
+            class: main_category_class,
+            onchange: "updateCategoryOptions()",
+            required: true
+          } %>
+      <% if cost.errors[:category].any? %>
+        <p class="mt-1 text-sm text-red-600"><%= cost.errors[:category].first %></p>
+      <% end %>
     </div>
   </div>
 
-  <!-- Amount and Date -->
-  <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+  <!-- Category Selection (Dynamic based on main category) -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);" id="category_section">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="rounded-xl p-3" style="background-color: #523519;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-[#523519]">Sub Category</h2>
+    </div>
+    
+    <!-- Hidden field for category - will be set by JavaScript -->
+    <%= form.hidden_field :category, id: 'cost_category_field' %>
+    
+    <div id="cookie_category" style="display: none;">
+      <div class="mb-4">
+        <%= form.label :product_type, "Product Type", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% product_type_class = "w-full px-4 py-3 border-2 #{cost.errors[:product_type].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+        <%= form.select :product_type, 
+            options_for_select([
+              ['Pork', 'pork'],
+              ['Chicken', 'chicken']
+            ], cost.product_type),
+            { prompt: 'Select product type' },
+            { id: 'cost_product_type',
+              class: product_type_class } %>
+        <% if cost.errors[:product_type].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= cost.errors[:product_type].first %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <div id="packaging_category" style="display: none;">
+      <%= form.label :packaging_category_select, "Packaging Category", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+      <% packaging_category_class = "w-full px-4 py-3 border-2 #{cost.errors[:category].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+      <%= select_tag :packaging_category_select, 
+          options_for_select([
+            ['Bag Cost (ค่าถุง)', 'bag_cost'],
+            ['Box Cost (ค่ากล่อง)', 'box_cost'],
+            ['Bubble Wrap Cost (ค่า bubble)', 'bubble_wrap_cost'],
+            ['Tape Cost (ค่า เทป)', 'tape_cost'],
+            ['Moisture Bag Cost (ค่า ซองกันชื้น)', 'moisture_bag_cost'],
+            ['Free Gift Cost (ค่า ของแถม)', 'free_gift_cost']
+          ], cost.category),
+          { prompt: 'Select packaging category',
+            id: 'packaging_category_select',
+            class: packaging_category_class,
+            onchange: "document.getElementById('cost_category_field').value = this.value;" } %>
+      <% if cost.errors[:category].any? %>
+        <p class="mt-1 text-sm text-red-600"><%= cost.errors[:category].first %></p>
+      <% end %>
+    </div>
+
+    <div id="marketing_category" style="display: none;">
+      <p class="text-sm text-[#bf9a73]">Marketing Cost</p>
+    </div>
+  </div>
+
+  <!-- Cookie Cost Specific Fields -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%); display: none;" id="cookie_fields">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="rounded-xl p-3" style="background-color: #523519;">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-[#523519]">Cookie Cost Details</h2>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div>
+        <%= form.label :order_date, "Order Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% order_date_class = "w-full px-4 py-3 border-2 #{cost.errors[:order_date].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+        <%= form.date_field :order_date, id: 'cost_order_date', class: order_date_class %>
+        <% if cost.errors[:order_date].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= cost.errors[:order_date].first %></p>
+        <% end %>
+      </div>
+
+      <div>
+        <%= form.label :amount_kg, "Amount to Order (kg)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% amount_kg_class = "w-full px-4 py-3 border-2 #{cost.errors[:amount_kg].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+        <%= form.number_field :amount_kg, step: 0.01, id: 'cost_amount_kg', class: amount_kg_class, placeholder: "0.00" %>
+        <% if cost.errors[:amount_kg].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= cost.errors[:amount_kg].first %></p>
+        <% end %>
+      </div>
+
+      <div>
+        <%= form.label :receive_date, "Receive Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% receive_date_class = "w-full px-4 py-3 border-2 #{cost.errors[:receive_date].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+        <%= form.date_field :receive_date, id: 'cost_receive_date', class: receive_date_class %>
+        <% if cost.errors[:receive_date].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= cost.errors[:receive_date].first %></p>
+        <% end %>
+      </div>
+
+      <div>
+        <%= form.label :amount_to_pack, "Amount to Pack for Sell", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% amount_to_pack_class = "w-full px-4 py-3 border-2 #{cost.errors[:amount_to_pack].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+        <%= form.number_field :amount_to_pack, step: 0.01, id: 'cost_amount_to_pack', class: amount_to_pack_class, placeholder: "0.00" %>
+        <% if cost.errors[:amount_to_pack].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= cost.errors[:amount_to_pack].first %></p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amount and Date (for non-cookie costs) -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);" id="standard_fields">
     <div class="flex items-center gap-3 mb-6">
       <div class="rounded-xl p-3" style="background-color: #523519;">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
@@ -60,24 +188,29 @@
       <h2 class="text-2xl font-bold text-[#523519]">Amount & Date</h2>
     </div>
     
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div>
-        <%= form.label :amount, "Amount (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-        <%= form.number_field :amount, step: 0.01, required: true,
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-gray-900",
-            placeholder: "0.00" %>
-      </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <%= form.label :amount, "Amount (฿)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <% amount_class_std = "w-full px-4 py-3 border-2 #{cost.errors[:amount].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+            <%= form.number_field :amount, step: 0.01, id: 'cost_amount_std', class: amount_class_std, placeholder: "0.00" %>
+            <% if cost.errors[:amount].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= cost.errors[:amount].first %></p>
+            <% end %>
+          </div>
 
-      <div>
-        <%= form.label :expense_date, "Expense Date", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-        <%= form.date_field :expense_date, required: true,
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-gray-900" %>
-      </div>
-    </div>
+          <div>
+            <%= form.label :expense_date, "Expense Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <% expense_date_class_std = "w-full px-4 py-3 border-2 #{cost.errors[:expense_date].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+            <%= form.date_field :expense_date, required: true, class: expense_date_class_std %>
+            <% if cost.errors[:expense_date].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= cost.errors[:expense_date].first %></p>
+            <% end %>
+          </div>
+        </div>
   </div>
 
   <!-- Description -->
-  <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+  <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
     <div class="flex items-center gap-3 mb-6">
       <div class="rounded-xl p-3" style="background-color: #523519;">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
@@ -88,9 +221,9 @@
     </div>
     
     <div>
-      <%= form.label :description, "Description (Optional)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+      <%= form.label :description, "Description (Optional)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
       <%= form.text_area :description, rows: 4,
-          class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-gray-900 placeholder-gray-400 resize-none",
+          class: "w-full px-4 py-3 border-2 border-[#d5b899] rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] placeholder-gray-400 resize-none",
           placeholder: "Add any additional notes or details about this cost..." %>
     </div>
   </div>
@@ -98,11 +231,141 @@
   <!-- Form Actions -->
   <div class="flex items-center justify-end gap-4 pt-4">
     <%= link_to admin_costs_path, 
-        class: "px-8 py-3.5 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-[#f5ae69] hover:border-[#f5ae69] font-semibold transition-all duration-200 text-center" do %>
+        class: "px-8 py-3.5 border-2 border-[#d5b899] rounded-xl text-[#bf9a73] hover:bg-[#f5ae69] hover:border-[#f5ae69] font-semibold transition-all duration-200 text-center" do %>
       Cancel
     <% end %>
     
     <%= form.submit cost.new_record? ? "Create Cost Entry" : "Update Cost Entry",
         class: "px-8 py-3.5 bg-[#7d634a] hover:bg-[#f5ae69] text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer" %>
   </div>
+
+      <script>
+        function updateCategoryOptions() {
+          const mainCategory = document.getElementById('main_category_select').value;
+          const cookieSection = document.getElementById('cookie_category');
+          const packagingSection = document.getElementById('packaging_category');
+          const marketingSection = document.getElementById('marketing_category');
+          const cookieFields = document.getElementById('cookie_fields');
+          const standardFields = document.getElementById('standard_fields');
+          const categoryField = document.getElementById('cost_category_field');
+
+          // Get all form fields
+          const productTypeField = document.getElementById('cost_product_type');
+          const orderDateField = document.getElementById('cost_order_date');
+          const amountKgField = document.getElementById('cost_amount_kg');
+          const receiveDateField = document.getElementById('cost_receive_date');
+          const amountToPackField = document.getElementById('cost_amount_to_pack');
+          const amountField = document.getElementById('cost_amount_std');
+          const expenseDateField = document.getElementById('cost_expense_date');
+          const packagingCategorySelect = document.getElementById('packaging_category_select');
+
+          // Hide all sections first and remove required attributes
+          cookieSection.style.display = 'none';
+          packagingSection.style.display = 'none';
+          marketingSection.style.display = 'none';
+          cookieFields.style.display = 'none';
+          standardFields.style.display = 'block';
+
+          // Remove required from cookie-specific fields
+          if (productTypeField) productTypeField.removeAttribute('required');
+          if (orderDateField) orderDateField.removeAttribute('required');
+          if (amountKgField) amountKgField.removeAttribute('required');
+          if (receiveDateField) receiveDateField.removeAttribute('required');
+          if (amountToPackField) amountToPackField.removeAttribute('required');
+          if (packagingCategorySelect) packagingCategorySelect.removeAttribute('required');
+
+          // Show relevant section and set category
+          if (mainCategory === 'cookie') {
+            cookieSection.style.display = 'block';
+            cookieFields.style.display = 'block';
+            standardFields.style.display = 'block'; // Still show amount and expense_date for cookie costs
+            if (categoryField) categoryField.value = 'cookie_cost';
+            
+            // Add required to cookie-specific fields
+            if (productTypeField) productTypeField.setAttribute('required', 'required');
+            if (orderDateField) orderDateField.setAttribute('required', 'required');
+            if (amountKgField) amountKgField.setAttribute('required', 'required');
+            if (receiveDateField) receiveDateField.setAttribute('required', 'required');
+            if (amountToPackField) amountToPackField.setAttribute('required', 'required');
+          } else if (mainCategory === 'packaging') {
+            packagingSection.style.display = 'block';
+            // Category will be set by the select field's onchange
+            if (packagingCategorySelect) packagingCategorySelect.setAttribute('required', 'required');
+          } else if (mainCategory === 'marketing') {
+            marketingSection.style.display = 'block';
+            if (categoryField) categoryField.value = 'marketing_cost';
+          } else {
+            if (categoryField) categoryField.value = '';
+          }
+          
+          // Amount and expense_date are always required
+          if (amountField) amountField.setAttribute('required', 'required');
+          if (expenseDateField) expenseDateField.setAttribute('required', 'required');
+        }
+
+        // Initialize on page load
+        function initializeForm() {
+          // Set initial category if preselected
+          const mainCategorySelect = document.getElementById('main_category_select');
+          if (mainCategorySelect && mainCategorySelect.value) {
+            updateCategoryOptions();
+          } else {
+            updateCategoryOptions();
+          }
+          
+          // Add change listener to main category
+          if (mainCategorySelect) {
+            mainCategorySelect.addEventListener('change', updateCategoryOptions);
+          }
+          
+          // Ensure category is set on form submit
+          const form = document.querySelector('form');
+          if (form) {
+            form.addEventListener('submit', function(e) {
+              const mainCategory = document.getElementById('main_category_select').value;
+              const categoryField = document.getElementById('cost_category_field');
+              
+              if (!mainCategory) {
+                e.preventDefault();
+                alert('Please select a main category');
+                return false;
+              }
+              
+              // Ensure category is set
+              if (mainCategory === 'cookie' && categoryField) {
+                categoryField.value = 'cookie_cost';
+              } else if (mainCategory === 'marketing' && categoryField) {
+                categoryField.value = 'marketing_cost';
+              } else if (mainCategory === 'packaging') {
+                const packagingSelect = document.getElementById('packaging_category_select');
+                if (packagingSelect && packagingSelect.value) {
+                  categoryField.value = packagingSelect.value;
+                } else {
+                  e.preventDefault();
+                  alert('Please select a packaging category');
+                  return false;
+                }
+              }
+              
+              // Validate that category is set
+              if (!categoryField || !categoryField.value) {
+                e.preventDefault();
+                alert('Please select a category');
+                return false;
+              }
+            });
+          }
+        }
+
+        // Handle both DOMContentLoaded and Turbo events
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initializeForm);
+        } else {
+          initializeForm();
+        }
+        
+        // Also listen for Turbo events
+        document.addEventListener('turbo:load', initializeForm);
+        document.addEventListener('turbo:render', initializeForm);
+      </script>
 <% end %>

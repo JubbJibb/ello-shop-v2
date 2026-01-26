@@ -179,20 +179,16 @@
           <h3 class="text-lg font-bold text-[#523519] mb-4">Cost Breakdown</h3>
           <div class="space-y-3">
             <div class="flex justify-between items-center">
-              <span class="text-sm text-[#bf9a73]">Production Cost:</span>
-              <span class="font-semibold text-red-700">฿<%= format_currency(@production_cost) %></span>
+              <span class="text-sm text-[#bf9a73]">Cookie Cost:</span>
+              <span class="font-semibold text-red-700">฿<%= format_currency(@cookie_cost) %></span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-sm text-[#bf9a73]">Packaging Cost:</span>
-              <span class="font-semibold text-red-700">฿<%= format_currency(@packaging_cost) %></span>
+              <span class="text-sm text-[#bf9a73]">Packaging & Others:</span>
+              <span class="font-semibold text-red-700">฿<%= format_currency(@packaging_total) %></span>
             </div>
             <div class="flex justify-between items-center">
-              <span class="text-sm text-[#bf9a73]">Bubble Wrap Cost:</span>
-              <span class="font-semibold text-red-700">฿<%= format_currency(@bubble_wrap_cost) %></span>
-            </div>
-            <div class="flex justify-between items-center">
-              <span class="text-sm text-[#bf9a73]">Moisture Bag Cost:</span>
-              <span class="font-semibold text-red-700">฿<%= format_currency(@moisture_bag_cost) %></span>
+              <span class="text-sm text-[#bf9a73]">Marketing:</span>
+              <span class="font-semibold text-red-700">฿<%= format_currency(@marketing_cost) %></span>
             </div>
             <div class="pt-3 border-t border-[#d5b899] flex justify-between items-center">
               <span class="font-bold text-[#523519]">Total Cost:</span>
@@ -209,20 +205,16 @@
           <h3 class="text-lg font-bold text-red-900 mb-4">🥓 Pork Cost Allocation</h3>
           <div class="space-y-2">
             <div class="flex justify-between items-center text-sm">
-              <span class="text-red-700">Production Cost:</span>
-              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_production_cost) %></span>
+              <span class="text-red-700">Cookie Cost:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_cookie_cost) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-red-700">Packaging Cost:</span>
-              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_packaging_cost) %></span>
+              <span class="text-red-700">Packaging & Others:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_packaging_total) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-red-700">Bubble Wrap Cost:</span>
-              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_bubble_wrap_cost) %></span>
-            </div>
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-red-700">Moisture Bag Cost:</span>
-              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_moisture_bag_cost) %></span>
+              <span class="text-red-700">Marketing:</span>
+              <span class="font-semibold text-red-900">฿<%= format_currency(@pork_marketing_cost) %></span>
             </div>
             <div class="pt-2 border-t border-red-300 flex justify-between items-center">
               <span class="font-bold text-red-900">Total Allocated Cost:</span>
@@ -239,20 +231,16 @@
           <h3 class="text-lg font-bold text-lime-900 mb-4">🍗 Chicken Cost Allocation</h3>
           <div class="space-y-2">
             <div class="flex justify-between items-center text-sm">
-              <span class="text-lime-700">Production Cost:</span>
-              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_production_cost) %></span>
+              <span class="text-lime-700">Cookie Cost:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_cookie_cost) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-lime-700">Packaging Cost:</span>
-              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_packaging_cost) %></span>
+              <span class="text-lime-700">Packaging & Others:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_packaging_total) %></span>
             </div>
             <div class="flex justify-between items-center text-sm">
-              <span class="text-lime-700">Bubble Wrap Cost:</span>
-              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_bubble_wrap_cost) %></span>
-            </div>
-            <div class="flex justify-between items-center text-sm">
-              <span class="text-lime-700">Moisture Bag Cost:</span>
-              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_moisture_bag_cost) %></span>
+              <span class="text-lime-700">Marketing:</span>
+              <span class="font-semibold text-lime-900">฿<%= format_currency(@chicken_marketing_cost) %></span>
             </div>
             <div class="pt-2 border-t border-lime-300 flex justify-between items-center">
               <span class="font-bold text-lime-900">Total Allocated Cost:</span>

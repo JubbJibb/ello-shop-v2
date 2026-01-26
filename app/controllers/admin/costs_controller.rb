@@ -11,13 +11,33 @@ class Admin::CostsController < ApplicationController
     # Filter costs by date range
     @costs = Cost.by_date_range(@start_date, @end_date).recent
 
-    # Calculate summary by category
-    @category_totals = Cost.category_totals(start_date: @start_date, end_date: @end_date)
-    @total_amount = Cost.total_amount(start_date: @start_date, end_date: @end_date)
+    # Group costs by main category
+    @cookie_costs = @costs.cookie_costs.order(:order_date, :product_type)
+    @packaging_costs = @costs.packaging_costs.order(:expense_date, :category)
+    @marketing_costs = @costs.marketing_costs.order(:expense_date)
 
-    # Get all costs for total summary (not filtered by date)
-    @all_category_totals = Cost.category_totals
-    @all_total_amount = Cost.total_amount
+    # Calculate totals by main category
+    @cookie_total = @cookie_costs.sum(:amount)
+    @packaging_total = @packaging_costs.sum(:amount)
+    @marketing_total = @marketing_costs.sum(:amount)
+    @total_amount = @cookie_total + @packaging_total + @marketing_total
+
+    # Calculate totals by subcategory for packaging (remove order clause for grouping)
+    @packaging_by_category = @packaging_costs.reorder(nil).group(:category).sum(:amount).transform_keys do |key|
+      Cost.category_mapping[key]
+    end
+
+    # All time totals
+    all_costs = Cost.all
+    @all_cookie_total = all_costs.cookie_costs.sum(:amount)
+    @all_packaging_total = all_costs.packaging_costs.sum(:amount)
+    @all_marketing_total = all_costs.marketing_costs.sum(:amount)
+    @all_total_amount = @all_cookie_total + @all_packaging_total + @all_marketing_total
+
+    # All time packaging breakdown (remove order clause for grouping)
+    @all_packaging_by_category = all_costs.packaging_costs.reorder(nil).group(:category).sum(:amount).transform_keys do |key|
+      Cost.category_mapping[key]
+    end
   end
   
   def show
@@ -27,6 +47,20 @@ class Admin::CostsController < ApplicationController
   def new
     @cost = Cost.new
     @cost.expense_date = Date.today
+    
+    # Pre-select category based on parameter
+    if params[:category].present?
+      case params[:category]
+      when 'cookie'
+        @cost.category = 'cookie_cost'
+        @preselected_category = 'cookie'
+      when 'packaging'
+        @preselected_category = 'packaging'
+      when 'marketing'
+        @cost.category = 'marketing_cost'
+        @preselected_category = 'marketing'
+      end
+    end
   end
   
   def create
@@ -63,6 +97,7 @@ class Admin::CostsController < ApplicationController
   end
   
   def cost_params
-    params.require(:cost).permit(:category, :amount, :description, :expense_date)
+    params.require(:cost).permit(:category, :amount, :description, :expense_date, 
+                                 :order_date, :amount_kg, :receive_date, :amount_to_pack, :product_type)
   end
 end

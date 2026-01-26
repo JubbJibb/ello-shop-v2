@@ -28,12 +28,25 @@ class Admin::MarginController < ApplicationController
     # Product revenue (excluding delivery) for cost allocation
     @product_revenue = @pork_revenue + @chicken_revenue
     
-    # Calculate costs by category
-    @production_cost = costs.where(category: 'production_cost').sum(:amount)
-    @packaging_cost = costs.where(category: 'packaging_cost').sum(:amount)
+    # Calculate costs by new category structure
+    # Cookie costs are already allocated by product_type
+    @pork_cookie_cost = costs.cookie_costs.where(product_type: 'pork').sum(:amount)
+    @chicken_cookie_cost = costs.cookie_costs.where(product_type: 'chicken').sum(:amount)
+    @cookie_cost = @pork_cookie_cost + @chicken_cookie_cost
+    
+    # Packaging & Others costs (all subcategories)
+    @bag_cost = costs.where(category: 'bag_cost').sum(:amount)
+    @box_cost = costs.where(category: 'box_cost').sum(:amount)
     @bubble_wrap_cost = costs.where(category: 'bubble_wrap_cost').sum(:amount)
+    @tape_cost = costs.where(category: 'tape_cost').sum(:amount)
     @moisture_bag_cost = costs.where(category: 'moisture_bag_cost').sum(:amount)
-    @total_cost = @production_cost + @packaging_cost + @bubble_wrap_cost + @moisture_bag_cost
+    @free_gift_cost = costs.where(category: 'free_gift_cost').sum(:amount)
+    @packaging_total = @bag_cost + @box_cost + @bubble_wrap_cost + @tape_cost + @moisture_bag_cost + @free_gift_cost
+    
+    # Marketing costs
+    @marketing_cost = costs.marketing_costs.sum(:amount)
+    
+    @total_cost = @cookie_cost + @packaging_total + @marketing_cost
     
     # Calculate product revenue shares for cost allocation
     # Use product revenue (not including delivery) as the base for allocation
@@ -56,18 +69,37 @@ class Admin::MarginController < ApplicationController
       end
     end
     
-    # Allocate all costs to products based on revenue share
-    @pork_production_cost = @production_cost * @pork_revenue_share
-    @pork_packaging_cost = @packaging_cost * @pork_revenue_share
-    @pork_bubble_wrap_cost = @bubble_wrap_cost * @pork_revenue_share
-    @pork_moisture_bag_cost = @moisture_bag_cost * @pork_revenue_share
-    @pork_total_cost = @pork_production_cost + @pork_packaging_cost + @pork_bubble_wrap_cost + @pork_moisture_bag_cost
+    # Allocate costs to products
+    # Cookie costs are already allocated by product_type
+    @pork_cookie_cost = costs.cookie_costs.where(product_type: 'pork').sum(:amount)
+    @chicken_cookie_cost = costs.cookie_costs.where(product_type: 'chicken').sum(:amount)
     
-    @chicken_production_cost = @production_cost * @chicken_revenue_share
-    @chicken_packaging_cost = @packaging_cost * @chicken_revenue_share
+    # Allocate packaging & others costs based on revenue share
+    @pork_bag_cost = @bag_cost * @pork_revenue_share
+    @pork_box_cost = @box_cost * @pork_revenue_share
+    @pork_bubble_wrap_cost = @bubble_wrap_cost * @pork_revenue_share
+    @pork_tape_cost = @tape_cost * @pork_revenue_share
+    @pork_moisture_bag_cost = @moisture_bag_cost * @pork_revenue_share
+    @pork_free_gift_cost = @free_gift_cost * @pork_revenue_share
+    @pork_packaging_total = @pork_bag_cost + @pork_box_cost + @pork_bubble_wrap_cost + @pork_tape_cost + @pork_moisture_bag_cost + @pork_free_gift_cost
+    
+    # Allocate marketing costs based on revenue share
+    @pork_marketing_cost = @marketing_cost * @pork_revenue_share
+    
+    @pork_total_cost = @pork_cookie_cost + @pork_packaging_total + @pork_marketing_cost
+    
+    @chicken_bag_cost = @bag_cost * @chicken_revenue_share
+    @chicken_box_cost = @box_cost * @chicken_revenue_share
     @chicken_bubble_wrap_cost = @bubble_wrap_cost * @chicken_revenue_share
+    @chicken_tape_cost = @tape_cost * @chicken_revenue_share
     @chicken_moisture_bag_cost = @moisture_bag_cost * @chicken_revenue_share
-    @chicken_total_cost = @chicken_production_cost + @chicken_packaging_cost + @chicken_bubble_wrap_cost + @chicken_moisture_bag_cost
+    @chicken_free_gift_cost = @free_gift_cost * @chicken_revenue_share
+    @chicken_packaging_total = @chicken_bag_cost + @chicken_box_cost + @chicken_bubble_wrap_cost + @chicken_tape_cost + @chicken_moisture_bag_cost + @chicken_free_gift_cost
+    
+    # Allocate marketing costs based on revenue share
+    @chicken_marketing_cost = @marketing_cost * @chicken_revenue_share
+    
+    @chicken_total_cost = @chicken_cookie_cost + @chicken_packaging_total + @chicken_marketing_cost
     
     # Calculate profit/loss for each product
     @pork_profit = @pork_revenue - @pork_total_cost
@@ -89,11 +121,10 @@ class Admin::MarginController < ApplicationController
     @all_delivery_revenue = RevenueCalculator.delivery_revenue(all_orders)
     @all_total_revenue = RevenueCalculator.total_revenue(all_orders)
     
-    @all_production_cost = all_costs.where(category: 'production_cost').sum(:amount)
-    @all_packaging_cost = all_costs.where(category: 'packaging_cost').sum(:amount)
-    @all_bubble_wrap_cost = all_costs.where(category: 'bubble_wrap_cost').sum(:amount)
-    @all_moisture_bag_cost = all_costs.where(category: 'moisture_bag_cost').sum(:amount)
-    @all_total_cost = @all_production_cost + @all_packaging_cost + @all_bubble_wrap_cost + @all_moisture_bag_cost
+    @all_cookie_cost = all_costs.cookie_costs.sum(:amount)
+    @all_packaging_total = all_costs.packaging_costs.sum(:amount)
+    @all_marketing_cost = all_costs.marketing_costs.sum(:amount)
+    @all_total_cost = @all_cookie_cost + @all_packaging_total + @all_marketing_cost
     @all_total_profit = @all_total_revenue - @all_total_cost
     @all_total_margin = @all_total_revenue > 0 ? ((@all_total_profit / @all_total_revenue) * 100) : 0
   end
