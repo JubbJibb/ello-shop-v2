@@ -47,82 +47,72 @@
     <!-- Category Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
       <!-- Production Cost -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Production Cost</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['Production Cost'] || 0) %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Production Cost</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['Production Cost'] || 0) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
 
       <!-- Packaging Cost -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Packaging Cost</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['Packaging Cost'] || 0) %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Packaging Cost</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['Packaging Cost'] || 0) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
 
       <!-- Bubble Wrap Cost -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">ค่าบับเบิ้ล</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['ค่าบับเบิ้ล'] || 0) %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">ค่าบับเบิ้ล</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['ค่าบับเบิ้ล'] || 0) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
 
       <!-- Moisture Bag Cost -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">ค่าซองกันชื้น</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['ค่าซองกันชื้น'] || 0) %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">ค่าซองกันชื้น</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@category_totals['ค่าซองกันชื้น'] || 0) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
 
       <!-- Total Cost -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Cost</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@total_amount || 0) %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Cost</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@total_amount || 0) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Period total</p>
         </div>
       </div>
     </div>

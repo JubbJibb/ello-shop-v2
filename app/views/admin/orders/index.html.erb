@@ -78,66 +78,58 @@
     <!-- Modern Stats Cards with Warm Brown Theme -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <!-- Total Orders Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
-            <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.count %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Total Orders</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.count %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">All time</p>
         </div>
       </div>
 
       <!-- Preparing Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Preparing</p>
-            <p class="text-3xl font-bold text-[#d5b899]"><%= @all_orders.where(status: 'preparing').count %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">In progress</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Preparing</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#d5b899]"><%= @all_orders.where(status: 'preparing').count %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">In progress</p>
         </div>
       </div>
 
       <!-- Delivered Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Delivered</p>
-            <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.where(status: 'delivered').count %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Completed</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Delivered</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]"><%= @all_orders.where(status: 'delivered').count %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Completed</p>
         </div>
       </div>
 
       <!-- Revenue Card -->
-      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Revenue</p>
-            <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@all_orders.sum(:total_cost) || 0) %></p>
-            <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Total sales</p>
-          </div>
-          <div class="rounded-xl p-4 group-hover:scale-110 transition-transform duration-300 shadow-md" style="background-color: #523519;">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-          </div>
+      <div class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border-2 border-[#d5b899] group hover:-translate-y-1 relative overflow-hidden flex flex-col h-full" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+        <div class="rounded-lg p-2 absolute top-3 right-3 group-hover:scale-110 transition-transform duration-300" style="background-color: #523519;">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: #faf0e6;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-medium text-[#bf9a73] uppercase tracking-wide mb-2">Revenue</p>
+        <div class="mt-auto">
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@all_orders.sum(:total_cost) || 0) %></p>
+          <p class="text-xs text-[#bf9a73] mt-1 opacity-70">Total sales</p>
         </div>
       </div>
     </div>
