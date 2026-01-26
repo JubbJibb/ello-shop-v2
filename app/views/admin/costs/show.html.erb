@@ -1,0 +1,89 @@
+<div class="min-h-screen">
+  <!-- Banner Image Section -->
+  <div class="w-full bg-[#D5B899] relative overflow-hidden" style="background-color: #D5B899;">
+    <div class="w-full h-auto">
+      <%= image_tag 'NewBanner.png', alt: 'Ellö - Homemade Cookies for Dog', class: 'w-full h-auto object-cover', style: 'max-height: 250px; object-fit: cover;' %>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-[#bf9a73] to-[#d5b899] shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#523519] mb-1 tracking-tight">
+            Cost Details
+          </h2>
+          <p class="text-[#365314] text-sm font-medium">View cost entry information</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <%= link_to edit_admin_cost_path(@cost), 
+              class: 'inline-flex items-center gap-2 px-5 py-2.5 bg-[#7d634a] hover:bg-[#f5ae69] text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5' do %>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Edit
+          <% end %>
+          <%= link_to admin_costs_path, 
+              class: 'inline-flex items-center gap-2 text-[#bf9a73] hover:text-[#f5ae69] font-medium transition-colors group' do %>
+            <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Back to Costs
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-4">
+    <!-- Cost Information Card -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
+      <div class="space-y-6">
+        <!-- Category -->
+        <div class="pb-4 border-b border-[#d5b899]">
+          <span class="text-xs font-semibold text-[#bf9a73] uppercase tracking-wide block mb-2">Category</span>
+          <span class="inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold bg-[#ecfccb] text-[#365314] border border-[#d5b899]">
+            <%= @cost.category_display_name %>
+          </span>
+        </div>
+        
+        <!-- Amount -->
+        <div class="pb-4 border-b border-[#d5b899]">
+          <span class="text-xs font-semibold text-[#bf9a73] uppercase tracking-wide block mb-2">Amount</span>
+          <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@cost.amount) %></p>
+        </div>
+        
+        <!-- Expense Date -->
+        <div class="pb-4 border-b border-[#d5b899]">
+          <span class="text-xs font-semibold text-[#bf9a73] uppercase tracking-wide block mb-2">Expense Date</span>
+          <p class="text-lg text-[#365314] font-medium"><%= @cost.expense_date.strftime('%B %d, %Y') %></p>
+        </div>
+        
+        <!-- Description -->
+        <% if @cost.description.present? %>
+          <div>
+            <span class="text-xs font-semibold text-[#bf9a73] uppercase tracking-wide block mb-2">Description</span>
+            <p class="text-base text-[#365314] whitespace-pre-wrap"><%= @cost.description %></p>
+          </div>
+        <% end %>
+        
+        <!-- Timestamps -->
+        <div class="pt-4 border-t border-[#d5b899]">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-[#bf9a73]">
+            <div>
+              <span class="font-semibold">Created:</span>
+              <span class="ml-2"><%= @cost.created_at.strftime('%B %d, %Y at %I:%M %p') %></span>
+            </div>
+            <% if @cost.updated_at != @cost.created_at %>
+              <div>
+                <span class="font-semibold">Last Updated:</span>
+                <span class="ml-2"><%= @cost.updated_at.strftime('%B %d, %Y at %I:%M %p') %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

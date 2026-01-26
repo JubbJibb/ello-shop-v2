@@ -1,0 +1,33 @@
+<div class="min-h-screen">
+  <!-- Banner Image Section -->
+  <div class="w-full bg-[#D5B899] relative overflow-hidden" style="background-color: #D5B899;">
+    <div class="w-full h-auto">
+      <%= image_tag 'NewBanner.png', alt: 'Ellö - Homemade Cookies for Dog', class: 'w-full h-auto object-cover', style: 'max-height: 250px; object-fit: cover;' %>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-[#bf9a73] to-[#d5b899] shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#523519] mb-1 tracking-tight">
+            Edit Cost Entry
+          </h2>
+          <p class="text-[#365314] text-sm font-medium">Update expense information</p>
+        </div>
+        <%= link_to admin_costs_path, 
+            class: 'inline-flex items-center gap-2 text-[#bf9a73] hover:text-[#f5ae69] font-medium mb-4 transition-colors group' do %>
+          <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Back to Costs
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-4">
+    <%= render 'form', cost: @cost %>
+  </div>
+</div>

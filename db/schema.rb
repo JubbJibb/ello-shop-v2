@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_26_072651) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_26_090121) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "costs", force: :cascade do |t|
+    t.decimal "amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.string "category", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.date "expense_date", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_costs_on_category"
+    t.index ["expense_date"], name: "index_costs_on_expense_date"
+  end
 
   create_table "order_items", force: :cascade do |t|
     t.datetime "created_at", null: false
