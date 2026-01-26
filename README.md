@@ -484,48 +484,399 @@ app/
 #### Orders Table
 Stores order information with customer details and product quantities.
 
-**Key Fields:**
-- `order_number` (string, unique) - Auto-generated format: `ELYYYYMMDD-###`
-- `customer_name`, `customer_address` - Customer information
-- `pork_quantity`, `chicken_quantity` - Product quantities
-- `pork_unit_price`, `chicken_unit_price` - Product prices
-- `delivery_cost` - Delivery fee
-- `total_cost` - Calculated total
-- `status` (enum) - Order status: pending, preparing, ready, delivered, cancelled
-- `delivery_channel` (enum) - home_delivery or pickup
-- `order_date`, `delivery_date` - Date fields
+**Table Name:** `orders`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | bigint | PRIMARY KEY, NOT NULL | Auto-incrementing ID |
+| `order_number` | string | UNIQUE, indexed | Auto-generated format: `ELYYYYMMDD-###` |
+| `customer_name` | string | NOT NULL | Customer name |
+| `customer_address` | text | NOT NULL | Customer delivery address |
+| `pork_quantity` | integer | >= 0 | Quantity of pork cookies ordered |
+| `chicken_quantity` | integer | >= 0 | Quantity of chicken cookies ordered |
+| `pork_unit_price` | decimal(10,2) | | Price per unit for pork cookies |
+| `chicken_unit_price` | decimal(10,2) | | Price per unit for chicken cookies |
+| `delivery_cost` | decimal(10,2) | | Delivery fee |
+| `total_cost` | decimal(10,2) | NOT NULL, default: 0.0 | Calculated total cost |
+| `status` | integer | NOT NULL, default: 0 | Order status enum (0=pending, 1=preparing, 2=ready, 3=delivered, 4=cancelled) |
+| `delivery_channel` | string | default: 0 | Delivery method enum (0=home_delivery, 1=pickup) |
+| `order_date` | date | NOT NULL | Date when order was placed |
+| `delivery_date` | date | NOT NULL | Scheduled delivery date |
+| `created_at` | timestamp | NOT NULL | Record creation timestamp |
+| `updated_at` | timestamp | NOT NULL | Record update timestamp |
+
+**Indexes:**
+- `index_orders_on_order_number` (UNIQUE)
 
 #### Costs Table
-Tracks expenses by category for cost analysis.
+Tracks expenses by category for cost analysis. Supports 3 main categories with detailed tracking.
 
-**Key Fields:**
-- `category` (enum) - Cost category:
-  - `production_cost` - Production Cost
-  - `packaging_cost` - Packaging Cost
-  - `bubble_wrap_cost` - ค่าบับเบิ้ล
-  - `moisture_bag_cost` - ค่าซองกันชื้น
-- `amount` (decimal) - Expense amount
-- `description` (text) - Optional description
-- `expense_date` (date) - Date of expense
+**Table Name:** `costs`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | bigint | PRIMARY KEY, NOT NULL | Auto-incrementing ID |
+| `category` | string | NOT NULL, indexed | Cost category enum (see categories below) |
+| `amount` | decimal(10,2) | NOT NULL, > 0, default: 0.0 | Expense amount in Thai Baht |
+| `description` | text | max: 1000 chars | Optional description/notes |
+| `expense_date` | date | NOT NULL, indexed | Date when expense occurred |
+| `order_date` | date | | Order date (required for cookie_cost) |
+| `amount_kg` | decimal(10,2) | | Amount to order in kg (required for cookie_cost) |
+| `receive_date` | date | | Receive date (required for cookie_cost) |
+| `amount_to_pack` | decimal(10,2) | | Amount to pack for sell (required for cookie_cost) |
+| `product_type` | string | | Product type enum: 'pork' or 'chicken' (required for cookie_cost) |
+| `created_at` | timestamp | NOT NULL | Record creation timestamp |
+| `updated_at` | timestamp | NOT NULL | Record update timestamp |
+
+**Cost Categories:**
+1. **Cookie Cost (ต้นทุนค่าคุกกี้)** - `cookie_cost`
+   - Requires: `order_date`, `amount_kg`, `receive_date`, `amount_to_pack`, `product_type`
+   - Tracks production costs for pork and chicken cookies separately
+
+2. **Packaging & Others (ค่าแพคเกจและอื่นๆ)** - Multiple subcategories:
+   - `bag_cost` - Bag Cost (ค่าถุง)
+   - `box_cost` - Box Cost (ค่ากล่อง)
+   - `bubble_wrap_cost` - Bubble Wrap Cost (ค่า bubble)
+   - `tape_cost` - Tape Cost (ค่า เทป)
+   - `moisture_bag_cost` - Moisture Bag Cost (ค่า ซองกันชื้น)
+   - `free_gift_cost` - Free Gift Cost (ค่า ของแถม)
+
+3. **Marketing (ค่า Marketing)** - `marketing_cost`
+   - General marketing expenses
+
+**Indexes:**
+- `index_costs_on_category`
+- `index_costs_on_expense_date`
 
 #### Settings Table
-Singleton configuration for default prices.
+Singleton configuration for default prices and application settings.
 
-**Key Fields:**
-- `pork_unit_price` (decimal) - Default pork price
-- `chicken_unit_price` (decimal) - Default chicken price
-- `default_delivery_cost` (decimal) - Default delivery fee
+**Table Name:** `settings`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | bigint | PRIMARY KEY, NOT NULL | Auto-incrementing ID |
+| `pork_unit_price` | decimal(10,2) | NOT NULL, > 0, default: 60.0 | Default price per unit for pork cookies |
+| `chicken_unit_price` | decimal(10,2) | NOT NULL, > 0, default: 60.0 | Default price per unit for chicken cookies |
+| `default_delivery_cost` | decimal(10,2) | NOT NULL, >= 0, default: 0.0 | Default delivery fee |
+| `created_at` | timestamp | NOT NULL | Record creation timestamp |
+| `updated_at` | timestamp | NOT NULL | Record update timestamp |
+
+**Note:** Uses singleton pattern - only one record should exist system-wide.
+
+#### Order Items Table
+Legacy table for order items (currently not actively used in v2).
+
+**Table Name:** `order_items`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | bigint | PRIMARY KEY, NOT NULL | Auto-incrementing ID |
+| `order_id` | bigint | FOREIGN KEY, NOT NULL | References orders.id |
+| `product_flavor` | string | | Product flavor name |
+| `quantity` | integer | | Item quantity |
+| `unit_price` | decimal | | Price per unit |
+| `created_at` | timestamp | NOT NULL | Record creation timestamp |
+| `updated_at` | timestamp | NOT NULL | Record update timestamp |
+
+**Foreign Keys:**
+- `order_items.order_id` → `orders.id`
+
+#### Tracking Histories Table
+Tracks order status change history (legacy, currently not actively used).
+
+**Table Name:** `tracking_histories`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | bigint | PRIMARY KEY, NOT NULL | Auto-incrementing ID |
+| `order_id` | bigint | FOREIGN KEY, NOT NULL | References orders.id |
+| `status` | string | | Status value |
+| `note` | text | | Optional note |
+| `created_at` | timestamp | NOT NULL | Record creation timestamp |
+| `updated_at` | timestamp | NOT NULL | Record update timestamp |
+
+**Foreign Keys:**
+- `tracking_histories.order_id` → `orders.id`
+
+#### Products Table
+Legacy table for products (currently not actively used in v2).
+
+**Table Name:** `products`
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| `id` | bigint | PRIMARY KEY, NOT NULL | Auto-incrementing ID |
+| `name` | string | | Product name |
+| `flavor` | string | | Product flavor |
+| `price` | decimal | | Product price |
+| `active` | boolean | | Active status |
+| `created_at` | timestamp | NOT NULL | Record creation timestamp |
+| `updated_at` | timestamp | NOT NULL | Record update timestamp |
 
 ### Database Relationships
-- Orders are independent entities
-- Costs are independent expense records
-- Settings uses singleton pattern (single record)
+
+#### Entity Relationship Diagram (ERD)
+
+The following diagram shows the database structure and relationships:
+
+```mermaid
+erDiagram
+    ORDERS ||--o{ ORDER_ITEMS : "has many"
+    ORDERS ||--o{ TRACKING_HISTORIES : "has many"
+    
+    ORDERS {
+        bigint id PK
+        string order_number UK "ELYYYYMMDD-###"
+        string customer_name
+        text customer_address
+        integer pork_quantity
+        integer chicken_quantity
+        decimal pork_unit_price
+        decimal chicken_unit_price
+        decimal delivery_cost
+        decimal total_cost
+        integer status "enum: pending/preparing/ready/delivered/cancelled"
+        string delivery_channel "enum: home_delivery/pickup"
+        date order_date
+        date delivery_date
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    COSTS {
+        bigint id PK
+        string category "enum: cookie_cost/bag_cost/box_cost/etc"
+        decimal amount
+        text description
+        date expense_date
+        date order_date "for cookie_cost"
+        decimal amount_kg "for cookie_cost"
+        date receive_date "for cookie_cost"
+        decimal amount_to_pack "for cookie_cost"
+        string product_type "enum: pork/chicken for cookie_cost"
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    SETTINGS {
+        bigint id PK
+        decimal pork_unit_price
+        decimal chicken_unit_price
+        decimal default_delivery_cost
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        string product_flavor
+        integer quantity
+        decimal unit_price
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    TRACKING_HISTORIES {
+        bigint id PK
+        bigint order_id FK
+        string status
+        text note
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    PRODUCTS {
+        bigint id PK
+        string name
+        string flavor
+        decimal price
+        boolean active
+        timestamp created_at
+        timestamp updated_at
+    }
+```
+
+**Legend:**
+- **PK** = Primary Key
+- **FK** = Foreign Key
+- **UK** = Unique Key
+- Solid lines = Active relationships
+- Dashed lines = Legacy/unused relationships
+
+#### Visual Relationship Map
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                         DATABASE SCHEMA                          │
+└─────────────────────────────────────────────────────────────────┘
+
+┌──────────────────┐
+│     orders       │ (Main Entity)
+├──────────────────┤
+│ id (PK)          │
+│ order_number (U) │◄────┐
+│ customer_name    │     │
+│ customer_address │     │
+│ pork_quantity    │     │
+│ chicken_quantity │     │
+│ pork_unit_price  │     │
+│ chicken_unit_price│    │
+│ delivery_cost    │     │
+│ total_cost       │     │
+│ status (enum)    │     │
+│ delivery_channel │     │
+│ order_date       │     │
+│ delivery_date    │     │
+│ created_at       │     │
+│ updated_at       │     │
+└──────────────────┘     │
+                          │
+         ┌────────────────┼────────────────┐
+         │                │                │
+         │                │                │
+┌────────▼────────┐  ┌────▼─────────┐  ┌──▼──────────────┐
+│  order_items    │  │tracking_     │  │    costs        │
+│  (Legacy)       │  │  histories   │  │  (Independent) │
+├─────────────────┤  │  (Legacy)    │  ├─────────────────┤
+│ id (PK)         │  ├──────────────┤  │ id (PK)         │
+│ order_id (FK)   │──┤ id (PK)      │  │ category        │
+│ product_flavor  │  │ order_id(FK) │──│ amount          │
+│ quantity        │  │ status       │  │ description      │
+│ unit_price      │  │ note         │  │ expense_date    │
+│ created_at      │  │ created_at   │  │ order_date      │
+│ updated_at      │  │ updated_at   │  │ amount_kg       │
+└─────────────────┘  └──────────────┘  │ receive_date    │
+                                      │ amount_to_pack  │
+                                      │ product_type    │
+                                      │ created_at      │
+                                      │ updated_at      │
+                                      └─────────────────┘
+
+┌──────────────────┐
+│    settings      │ (Singleton)
+├──────────────────┤
+│ id (PK)          │
+│ pork_unit_price  │
+│ chicken_unit_price│
+│ default_delivery │
+│   _cost          │
+│ created_at       │
+│ updated_at       │
+└──────────────────┘
+     (Only 1 record)
+
+┌──────────────────┐
+│    products      │ (Legacy/Unused)
+├──────────────────┤
+│ id (PK)          │
+│ name             │
+│ flavor           │
+│ price            │
+│ active           │
+│ created_at       │
+│ updated_at       │
+└──────────────────┘
+```
+
+#### Relationship Details
+
+**One-to-Many Relationships:**
+
+1. **Order → Order Items**
+   - `Order` has many `OrderItem` (via `order_id` foreign key)
+   - `OrderItem` belongs to `Order`
+   - **Note:** Currently not actively used in v2 - orders store quantities directly
+
+2. **Order → Tracking Histories**
+   - `Order` has many `TrackingHistory` (via `order_id` foreign key)
+   - `TrackingHistory` belongs to `Order`
+   - **Note:** Currently not actively used in v2 - status is stored directly on Order
+
+**Independent Entities:**
+
+3. **Cost**
+   - Independent entity with no foreign key relationships
+   - Tracks expenses by category
+   - Can be linked to orders conceptually via dates, but no database relationship
+
+4. **Setting**
+   - Independent singleton entity
+   - No relationships
+   - Used by Order model via `Setting.instance` method
+
+5. **Product**
+   - Legacy table, currently not used in v2
+   - No active relationships
+
+#### Relationship Summary
+
+| Parent Entity | Relationship Type | Child Entity | Foreign Key | Active |
+|---------------|------------------|--------------|-------------|--------|
+| `Order` | One-to-Many | `OrderItem` | `order_id` | No (Legacy) |
+| `Order` | One-to-Many | `TrackingHistory` | `order_id` | No (Legacy) |
+| `Setting` | Singleton | - | - | Yes |
+| `Cost` | Independent | - | - | Yes |
+| `Product` | Independent | - | - | No (Legacy) |
+
+#### Conceptual Relationships (Application Level)
+
+While there are no direct database foreign keys between `Order` and `Cost`, they are related conceptually:
+
+- **Costs** can be associated with orders through:
+  - Date ranges (costs and orders within the same period)
+  - Product types (cookie costs for pork/chicken)
+  - Revenue-based allocation (costs allocated to products based on revenue share)
+
+- **Settings** influence `Order` creation:
+  - Default prices pre-filled in new orders
+  - Accessed via `Setting.instance` singleton method
+
+### Database Constraints
+
+#### Primary Keys
+- All tables have `id` as primary key (bigint, auto-increment)
+
+#### Unique Constraints
+- `orders.order_number` - Must be unique (enforced by database index)
+
+#### Foreign Key Constraints
+- `order_items.order_id` → `orders.id` (CASCADE on delete)
+- `tracking_histories.order_id` → `orders.id` (CASCADE on delete)
+
+#### Check Constraints (Application Level)
+- `orders.status` - Must be one of: pending, preparing, ready, delivered, cancelled
+- `orders.delivery_channel` - Must be one of: home_delivery, pickup
+- `costs.category` - Must be one of the defined cost categories
+- `costs.product_type` - Must be 'pork' or 'chicken' (when category is cookie_cost)
+- `costs.amount` - Must be greater than 0
+- `settings.pork_unit_price` - Must be greater than 0
+- `settings.chicken_unit_price` - Must be greater than 0
+- `settings.default_delivery_cost` - Must be greater than or equal to 0
+
+#### Not Null Constraints
+- `orders`: customer_name, customer_address, order_date, delivery_date, status, total_cost
+- `costs`: category, amount, expense_date
+- `settings`: pork_unit_price, chicken_unit_price, default_delivery_cost
+- `order_items`: order_id
+- `tracking_histories`: order_id
+
+### Indexes
+
+**Performance Indexes:**
+- `index_orders_on_order_number` (UNIQUE) - Fast order lookup by order number
+- `index_costs_on_category` - Fast filtering by cost category
+- `index_costs_on_expense_date` - Fast date range queries for costs
+- `index_order_items_on_order_id` - Fast lookup of items for an order
+- `index_tracking_histories_on_order_id` - Fast lookup of history for an order
 
 ### Migrations
 All migrations are located in `db/migrate/`:
 - Order creation and modifications
-- Cost tracking setup
+- Cost tracking setup (including new fields for cookie costs)
 - Settings configuration
+- Legacy tables (order_items, tracking_histories, products)
 
 ---
 
@@ -807,11 +1158,16 @@ rails db:migrate
 - ✅ Excel export with formatted data
 
 ### Cost Tracking
-- ✅ Record expenses by category
-- ✅ Category summaries
+- ✅ Record expenses by 3 main categories:
+  - **Cookie Cost (ต้นทุนค่าคุกกี้):** Track production costs with order date, amount (kg), receive date, amount to pack, separated by pork and chicken
+  - **Packaging & Others (ค่าแพคเกจและอื่นๆ):** 6 subcategories (Bag, Box, Bubble Wrap, Tape, Moisture Bag, Free Gift)
+  - **Marketing (ค่า Marketing):** Marketing expenses
+- ✅ Category summaries with visual charts
 - ✅ Date range filtering
-- ✅ All-time and period totals
+- ✅ Period totals by category
+- ✅ Cost distribution visualization (Pie and Bar charts)
 - ✅ Excel export with category breakdown
+- ✅ Create entry buttons in each category section
 
 ### Profit & Loss Analysis
 - ✅ Revenue calculation by product type (Pork, Chicken, Delivery)
@@ -877,6 +1233,16 @@ rails db:migrate
 
 ## 🆕 Recent Improvements
 
+### Enhanced Cost Management System
+- **Reorganized Cost Categories:** Costs now organized into 3 main categories:
+  - **Cookie Cost (ต้นทุนค่าคุกกี้):** Detailed tracking with order date, amount (kg), receive date, amount to pack, separated by pork and chicken products
+  - **Packaging & Others (ค่าแพคเกจและอื่นๆ):** 6 subcategories (Bag, Box, Bubble Wrap, Tape, Moisture Bag, Free Gift)
+  - **Marketing (ค่า Marketing):** Marketing expense tracking
+- **Cost Visualization:** Added pie chart and bar chart to visualize cost distribution by category
+- **Category-Specific Entry:** "Create Entry" buttons in each cost section that pre-select the appropriate category
+- **Separate Product Display:** Cookie costs now display pork and chicken on separate rows for better clarity
+- **Grouped Summary:** Cost summary cards grouped in a single container frame with total cost
+
 ### Enhanced Dashboard
 - **Timeline Chart:** Now displays total orders by date (based on `order_date` field) instead of status breakdown
 - **Pie Chart:** Interactive status distribution chart with clickable segments
@@ -884,8 +1250,10 @@ rails db:migrate
 - **Comprehensive Metrics:** Revenue, sales quantities, and costs displayed with product breakdowns
 
 ### Improved Margin Calculations
-- **Accurate Cost Allocation:** All costs (Production, Packaging, Bubble Wrap, Moisture Bag) are now properly allocated to products
+- **Accurate Cost Allocation:** All costs (Cookie Cost, Packaging & Others, Marketing) are now properly allocated to products
 - **Revenue-Based Allocation:** Costs allocated proportionally based on product revenue share
+- **Cookie Cost Direct Allocation:** Cookie costs allocated directly by product type (pork/chicken)
+- **Packaging & Marketing Allocation:** Packaging and marketing costs allocated based on revenue share
 - **Detailed Breakdowns:** Visual cost allocation breakdown showing how each cost category is distributed
 - **Better Logic:** Fixed allocation base to use product revenue (excluding delivery) for accurate calculations
 
@@ -900,6 +1268,8 @@ rails db:migrate
 - **Controller Concerns:** Reusable filtering, sorting, and pagination logic
 - **Better Organization:** Consistent naming conventions and file structure
 - **Improved Maintainability:** Cleaner code with better separation of concerns
+- **Form Validation:** Dynamic required field management based on selected category
+- **Inline Error Messages:** User-friendly error display for all form fields
 
 ## 📝 Additional Notes
 

@@ -113,7 +113,241 @@
           <p class="text-3xl font-bold text-[#365314]">฿<%= format_currency(@total_amount || 0) %></p>
         </div>
       </div>
+      
+      <!-- Cost Distribution Chart -->
+      <div class="mt-6 pt-6 border-t-2 border-[#d5b899]">
+        <h3 class="text-lg font-bold text-[#523519] mb-4">Cost Distribution</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Pie Chart -->
+          <div class="bg-white rounded-xl p-4 border border-[#d5b899]">
+            <h4 class="text-sm font-semibold text-[#523519] mb-3 text-center">Cost by Category (Pie Chart)</h4>
+            <div style="height: 300px; position: relative;">
+              <canvas id="costPieChart"></canvas>
+            </div>
+          </div>
+          
+          <!-- Bar Chart -->
+          <div class="bg-white rounded-xl p-4 border border-[#d5b899]">
+            <h4 class="text-sm font-semibold text-[#523519] mb-3 text-center">Cost by Category (Bar Chart)</h4>
+            <div style="height: 300px; position: relative;">
+              <canvas id="costBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+    
+    <script>
+      let costPieChart = null;
+      let costBarChart = null;
+      
+      function initializeCostCharts() {
+        // Wait for Chart.js to be available
+        if (typeof Chart === 'undefined') {
+          console.warn('Chart.js is not loaded, retrying...');
+          setTimeout(initializeCostCharts, 200);
+          return;
+        }
+        
+        // Check if canvas elements exist
+        const pieCanvas = document.getElementById('costPieChart');
+        const barCanvas = document.getElementById('costBarChart');
+        
+        if (!pieCanvas || !barCanvas) {
+          console.warn('Chart canvas elements not found');
+          return;
+        }
+        
+        // Cost data
+        const costData = {
+          cookie: <%= @cookie_total || 0 %>,
+          packaging: <%= @packaging_total || 0 %>,
+          marketing: <%= @marketing_total || 0 %>
+        };
+        
+        const labels = ['Cookie Cost', 'Packaging & Others', 'Marketing'];
+        const data = [costData.cookie, costData.packaging, costData.marketing];
+        const backgroundColors = [
+          'rgba(251, 191, 36, 0.8)',  // Yellow/Orange for Cookie
+          'rgba(59, 130, 246, 0.8)',   // Blue for Packaging
+          'rgba(168, 85, 247, 0.8)'    // Purple for Marketing
+        ];
+        const borderColors = [
+          'rgba(251, 191, 36, 1)',
+          'rgba(59, 130, 246, 1)',
+          'rgba(168, 85, 247, 1)'
+        ];
+        
+        // Destroy existing charts if they exist
+        if (costPieChart) {
+          costPieChart.destroy();
+          costPieChart = null;
+        }
+        if (costBarChart) {
+          costBarChart.destroy();
+          costBarChart = null;
+        }
+        
+        // Pie Chart
+        try {
+          const pieCtx = pieCanvas.getContext('2d');
+          if (pieCtx) {
+            costPieChart = new Chart(pieCtx, {
+              type: 'pie',
+              data: {
+                labels: labels,
+                datasets: [{
+                  label: 'Cost (฿)',
+                  data: data,
+                  backgroundColor: backgroundColors,
+                  borderColor: borderColors,
+                  borderWidth: 2
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: {
+                    position: 'bottom',
+                    labels: {
+                      padding: 15,
+                      font: {
+                        size: 12,
+                        family: 'Comfortaa, sans-serif'
+                      }
+                    }
+                  },
+                  tooltip: {
+                    callbacks: {
+                      label: function(context) {
+                        const label = context.label || '';
+                        const value = context.parsed || 0;
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                        return label + ': ฿' + value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' (' + percentage + '%)';
+                      }
+                    }
+                  }
+                }
+              }
+            });
+            console.log('Pie chart initialized');
+          }
+        } catch (error) {
+          console.error('Error initializing pie chart:', error);
+        }
+        
+        // Bar Chart
+        try {
+          const barCtx = barCanvas.getContext('2d');
+          if (barCtx) {
+            costBarChart = new Chart(barCtx, {
+              type: 'bar',
+              data: {
+                labels: labels,
+                datasets: [{
+                  label: 'Cost (฿)',
+                  data: data,
+                  backgroundColor: backgroundColors,
+                  borderColor: borderColors,
+                  borderWidth: 2
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: {
+                    display: false
+                  },
+                  tooltip: {
+                    callbacks: {
+                      label: function(context) {
+                        const value = context.parsed.y || 0;
+                        return '฿' + value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      callback: function(value) {
+                        return '฿' + value.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+                      },
+                      font: {
+                        family: 'Comfortaa, sans-serif'
+                      }
+                    },
+                    grid: {
+                      color: 'rgba(213, 184, 153, 0.2)'
+                    }
+                  },
+                  x: {
+                    ticks: {
+                      font: {
+                        family: 'Comfortaa, sans-serif'
+                      }
+                    },
+                    grid: {
+                      display: false
+                    }
+                  }
+                }
+              }
+            });
+            console.log('Bar chart initialized');
+          }
+        } catch (error) {
+          console.error('Error initializing bar chart:', error);
+        }
+      }
+      
+      // Initialize charts when page loads
+      function setupCharts() {
+        // Wait a bit for DOM to be ready
+        setTimeout(function() {
+          if (typeof Chart === 'undefined') {
+            console.warn('Chart.js not loaded, retrying...');
+            // Wait for Chart.js to load
+            let retries = 0;
+            const maxRetries = 50;
+            const checkChart = setInterval(function() {
+              retries++;
+              if (typeof Chart !== 'undefined') {
+                clearInterval(checkChart);
+                setTimeout(initializeCostCharts, 100);
+              } else if (retries >= maxRetries) {
+                clearInterval(checkChart);
+                console.error('Chart.js failed to load after multiple retries');
+              }
+            }, 100);
+          } else {
+            initializeCostCharts();
+          }
+        }, 200);
+      }
+      
+      // Initialize on various events
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupCharts);
+      } else {
+        setupCharts();
+      }
+      
+      // Also listen for Turbo events
+      document.addEventListener('turbo:load', function() {
+        setTimeout(setupCharts, 100);
+      });
+      document.addEventListener('turbo:render', function() {
+        setTimeout(setupCharts, 100);
+      });
+      document.addEventListener('turbo:frame-load', function() {
+        setTimeout(setupCharts, 100);
+      });
+    </script>
 
     <!-- 1. Cookie Cost Section -->
     <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 border-2 border-[#d5b899] relative" style="background: linear-gradient(135deg, #FFFFFF 0%, #F5F0E8 100%);">
