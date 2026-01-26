@@ -1,38 +1,115 @@
-Project Overview
-Ello Shop v2 — Ruby on Rails 8.1.2 app for managing dog cookie orders.
+# Ello Shop v2 🍪
 
-Tech Stack
-Backend: Rails 8.1.2, PostgreSQL
-Frontend: Tailwind CSS, DaisyUI, Stimulus, Turbo
-Deployment: Kamal, Docker
+Ruby on Rails 8.1.2 app for managing dog cookie orders.
 
-Core Features
-Order Management System
-Create, read, update, delete orders
-Auto-generated order numbers (format: ELYYYYMMDD-###)
-Status tracking: pending → preparing → ready → delivered → cancelled
-Delivery channels: home_delivery, pickup
-Products
-Two flavors: Pork and Chicken
-Quantity-based ordering
-Auto-calculated totals (฿60 per unit for both)
+---
 
-Admin Interface
-Dashboard with stats (total orders, preparing, delivered, revenue)
+## 📦 Tech Stack & Versions
 
-Order listing table
-Order detail view
-Order form with real-time total calculation
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| **Ruby** | 4.0.1 | Programming Language |
+| **Rails** | 8.1.2 | Web Framework |
+| **PostgreSQL** | 14 | Database |
+| **Tailwind CSS** | 3.x | Styling |
+| **DaisyUI** | Latest | UI Components |
+| **Stimulus** | 3.x | JavaScript Framework |
+| **Turbo** | 8.x | SPA-like Experience |
+| **Kamal** | 2.x | Deployment |
 
-Database Models
-Order: Main order entity with customer info, quantities, status, delivery details
-OrderItem: Created but not fully integrated
-Product: Created but not fully utilized
-TrackingHistory: Created but not fully utilized
+**App Version:** `1.0.0`
 
-Current Routes
-/ → Admin orders index
-/admin/orders → Orders listing
-/admin/orders/:id → Order details
-/admin/orders/new → Create order
-/admin/orders/:id/edit → Edit order
+
+---
+
+## ✨ Core Features
+
+### Order Management System
+- ✅ Create, read, update, delete orders
+- ✅ Auto-generated order numbers (format: `ELYYYYMMDD-###`)
+- ✅ Status tracking: `pending` → `preparing` → `ready` → `delivered` → `cancelled`
+
+### Delivery Channels
+- 🏠 Home delivery
+- 📦 Pickup
+
+### Products
+Two flavors:
+- 🥓 **Pork** - ฿60/unit
+- 🍗 **Chicken** - ฿60/unit
+
+### Admin Interface
+- 📊 Dashboard with stats (total orders, preparing, delivered, revenue)
+- 📋 Order listing table
+- 📝 Order detail view
+- 📄 Order form with real-time total calculation
+
+---
+
+## 📊 Database Models
+
+### Order
+Main order entity with:
+- Customer information
+- Quantities
+- Status
+- Delivery details
+
+### OrderItem
+Created but not fully integrated
+
+### Product
+Created but not fully utilized
+
+### TrackingHistory
+Created but not fully utilized
+
+---
+
+## 🗺️ Current Routes
+- / → Admin orders index
+- /admin/orders → Orders listing
+- /admin/orders/:id → Order details
+- /admin/orders/new → Create order
+- /admin/orders/:id/edit → Edit order
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Ruby 4.0.1
+- Rails 8.1.2
+- PostgreSQL 14
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/JubJubJib/ello-shop-v2.git
+   cd ello-shop-v2
+
+2. **Install Dependencies**
+  ```bash
+   bundle install
+
+3. **Setup Database**
+   ```bash
+rails db:create
+rails db:migrate
+rails db:seed
+
+3. **Setup database**
+   ```bashrails
+db:createrails
+db:migraterails
+db:seed
+
+
+Start the server
+bashrails server
+
+
+Visit the app
+http://localhost:3000
+
