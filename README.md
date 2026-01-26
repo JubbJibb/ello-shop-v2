@@ -90,26 +90,15 @@ Created but not fully utilized
    cd ello-shop-v2
 
 2. **Install Dependencies**
-  ```bash
-   bundle install
+bundle install
 
 3. **Setup Database**
-   ```bash
 rails db:create
 rails db:migrate
 rails db:seed
 
-3. **Setup database**
-   ```bashrails
-db:createrails
-db:migraterails
-db:seed
+4. **Clone the repository**
+rails server
 
-
-Start the server
-bashrails server
-
-
-Visit the app
-http://localhost:3000
-
+5. **Visit the app**
+Open http://localhost:3000 in your browser.
