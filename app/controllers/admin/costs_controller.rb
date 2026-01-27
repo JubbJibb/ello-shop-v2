@@ -11,9 +11,22 @@ class Admin::CostsController < ApplicationController
     # Filter costs by date range
     @costs = Cost.by_date_range(@start_date, @end_date).recent
 
+    # Category filter for packaging costs
+    @packaging_category_filter = params[:packaging_category].presence
+
+    # Sort parameter for packaging costs
+    @packaging_sort = params[:packaging_sort] || 'expense_date'
+    @packaging_direction = params[:packaging_direction] || 'desc'
+    @packaging_direction = 'desc' unless ['asc', 'desc'].include?(@packaging_direction)
+
     # Group costs by main category
     @cookie_costs = @costs.cookie_costs.order(:order_date, :product_type)
-    @packaging_costs = @costs.packaging_costs.order(:expense_date, :category)
+    
+    # Apply filtering and sorting to packaging costs
+    @packaging_costs = @costs.packaging_costs
+    @packaging_costs = @packaging_costs.where(category: @packaging_category_filter) if @packaging_category_filter.present?
+    @packaging_costs = @packaging_costs.order("#{@packaging_sort} #{@packaging_direction}")
+    
     @marketing_costs = @costs.marketing_costs.order(:expense_date)
 
     # Calculate totals by main category
