@@ -318,15 +318,31 @@
             mainCategorySelect.addEventListener('change', updateCategoryOptions);
           }
           
-          // Ensure category is set on form submit
+          // Ensure category is set on form submit and validate required fields
           const form = document.querySelector('form');
           if (form) {
             form.addEventListener('submit', function(e) {
               const mainCategory = document.getElementById('main_category_select').value;
               const categoryField = document.getElementById('cost_category_field');
+              let hasErrors = false;
               
+              // Clear previous error styling
+              const allFields = document.querySelectorAll('input, select, textarea');
+              allFields.forEach(field => {
+                if (field.classList.contains('border-red-500')) {
+                  field.classList.remove('border-red-500');
+                  field.classList.add('border-[#d5b899]');
+                }
+              });
+              
+              // Validate main category
               if (!mainCategory) {
                 e.preventDefault();
+                const mainCategorySelect = document.getElementById('main_category_select');
+                if (mainCategorySelect) {
+                  mainCategorySelect.classList.remove('border-[#d5b899]');
+                  mainCategorySelect.classList.add('border-red-500');
+                }
                 alert('Please select a main category');
                 return false;
               }
@@ -334,6 +350,54 @@
               // Ensure category is set
               if (mainCategory === 'cookie' && categoryField) {
                 categoryField.value = 'cookie_cost';
+                
+                // Validate cookie-specific required fields
+                const productType = document.getElementById('cost_product_type');
+                const orderDate = document.getElementById('cost_order_date');
+                const amountKg = document.getElementById('cost_amount_kg');
+                const receiveDate = document.getElementById('cost_receive_date');
+                const amountToPack = document.getElementById('cost_amount_to_pack');
+                
+                if (!productType || !productType.value) {
+                  e.preventDefault();
+                  hasErrors = true;
+                  if (productType) {
+                    productType.classList.remove('border-[#d5b899]');
+                    productType.classList.add('border-red-500');
+                  }
+                }
+                if (!orderDate || !orderDate.value) {
+                  e.preventDefault();
+                  hasErrors = true;
+                  if (orderDate) {
+                    orderDate.classList.remove('border-[#d5b899]');
+                    orderDate.classList.add('border-red-500');
+                  }
+                }
+                if (!amountKg || !amountKg.value || parseFloat(amountKg.value) <= 0) {
+                  e.preventDefault();
+                  hasErrors = true;
+                  if (amountKg) {
+                    amountKg.classList.remove('border-[#d5b899]');
+                    amountKg.classList.add('border-red-500');
+                  }
+                }
+                if (!receiveDate || !receiveDate.value) {
+                  e.preventDefault();
+                  hasErrors = true;
+                  if (receiveDate) {
+                    receiveDate.classList.remove('border-[#d5b899]');
+                    receiveDate.classList.add('border-red-500');
+                  }
+                }
+                if (!amountToPack || !amountToPack.value || parseFloat(amountToPack.value) <= 0) {
+                  e.preventDefault();
+                  hasErrors = true;
+                  if (amountToPack) {
+                    amountToPack.classList.remove('border-[#d5b899]');
+                    amountToPack.classList.add('border-red-500');
+                  }
+                }
               } else if (mainCategory === 'marketing' && categoryField) {
                 categoryField.value = 'marketing_cost';
               } else if (mainCategory === 'packaging') {
@@ -342,6 +406,11 @@
                   categoryField.value = packagingSelect.value;
                 } else {
                   e.preventDefault();
+                  hasErrors = true;
+                  if (packagingSelect) {
+                    packagingSelect.classList.remove('border-[#d5b899]');
+                    packagingSelect.classList.add('border-red-500');
+                  }
                   alert('Please select a packaging category');
                   return false;
                 }
@@ -351,6 +420,38 @@
               if (!categoryField || !categoryField.value) {
                 e.preventDefault();
                 alert('Please select a category');
+                return false;
+              }
+              
+              // Validate amount and expense_date (always required)
+              const amountField = document.getElementById('cost_amount_std');
+              const expenseDateField = document.getElementById('cost_expense_date');
+              
+              if (!amountField || !amountField.value || parseFloat(amountField.value) <= 0) {
+                e.preventDefault();
+                hasErrors = true;
+                if (amountField) {
+                  amountField.classList.remove('border-[#d5b899]');
+                  amountField.classList.add('border-red-500');
+                }
+              }
+              
+              if (!expenseDateField || !expenseDateField.value) {
+                e.preventDefault();
+                hasErrors = true;
+                if (expenseDateField) {
+                  expenseDateField.classList.remove('border-[#d5b899]');
+                  expenseDateField.classList.add('border-red-500');
+                }
+              }
+              
+              if (hasErrors) {
+                // Scroll to first error
+                const firstError = document.querySelector('.border-red-500');
+                if (firstError) {
+                  firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  firstError.focus();
+                }
                 return false;
               }
             });

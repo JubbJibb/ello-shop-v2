@@ -1,5 +1,28 @@
 
-<%= form_with(model: [:admin, order], local: true, class: "space-y-6") do |form| %>
+<%= form_with(model: [:admin, order], local: true, class: "space-y-6", data: { turbo: false }) do |form| %>
+  <% if order.errors.any? %>
+    <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-6 py-4 rounded-lg shadow-xl mb-6">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">
+            <%= pluralize(order.errors.count, "error") %> prohibited this order from being saved:
+          </h3>
+          <div class="mt-2 text-sm text-red-700">
+            <ul class="list-disc pl-5 space-y-1">
+              <% order.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
   
   <!-- Customer Information -->
   <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
@@ -14,15 +37,27 @@
     
     <div class="space-y-5">
       <div>
-        <%= form.label :customer_name, "Customer Name", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+        <%= form.label :customer_name, "Customer Name", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% customer_name_class = "w-full px-4 py-3 border-2 #{order.errors[:customer_name].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] placeholder-gray-400" %>
         <%= form.text_field :customer_name, required: true, placeholder: "Enter customer name", 
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900 placeholder-gray-400" %>
+            id: "order_customer_name",
+            class: customer_name_class %>
+        <% if order.errors[:customer_name].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= order.errors[:customer_name].first %></p>
+        <% end %>
+        <p class="mt-1 text-sm text-red-600 hidden" id="customer_name_error">Customer name is required</p>
       </div>
 
       <div>
-        <%= form.label :customer_address, "Delivery Address", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-        <%= form.text_area :customer_address, rows: 3, placeholder: "Enter delivery address", 
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900 placeholder-gray-400 resize-none" %>
+        <%= form.label :customer_address, "Delivery Address", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% customer_address_class = "w-full px-4 py-3 border-2 #{order.errors[:customer_address].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] placeholder-gray-400 resize-none" %>
+        <%= form.text_area :customer_address, rows: 3, required: true, placeholder: "Enter delivery address", 
+            id: "order_customer_address",
+            class: customer_address_class %>
+        <% if order.errors[:customer_address].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= order.errors[:customer_address].first %></p>
+        <% end %>
+        <p class="mt-1 text-sm text-red-600 hidden" id="customer_address_error">Delivery address is required</p>
       </div>
     </div>
   </div>
@@ -40,29 +75,45 @@
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <div>
-        <%= form.label :order_date, "Order Date", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+        <%= form.label :order_date, "Order Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% order_date_class = "w-full px-4 py-3 border-2 #{order.errors[:order_date].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314]" %>
         <%= form.date_field :order_date, required: true, value: Date.today,
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900" %>
+            id: "order_order_date",
+            class: order_date_class %>
+        <% if order.errors[:order_date].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= order.errors[:order_date].first %></p>
+        <% end %>
+        <p class="mt-1 text-sm text-red-600 hidden" id="order_date_error">Order date is required</p>
       </div>
 
       <div>
-        <%= form.label :delivery_date, "Delivery Date", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-        <%= form.date_field :delivery_date,
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900" %>
+        <%= form.label :delivery_date, "Delivery Date", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% delivery_date_class = "w-full px-4 py-3 border-2 #{order.errors[:delivery_date].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314]" %>
+        <%= form.date_field :delivery_date, required: true,
+            id: "order_delivery_date",
+            class: delivery_date_class %>
+        <% if order.errors[:delivery_date].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= order.errors[:delivery_date].first %></p>
+        <% end %>
+        <p class="mt-1 text-sm text-red-600 hidden" id="delivery_date_error">Delivery date is required</p>
       </div>
 
       <div>
-        <%= form.label :delivery_channel, "Delivery Method", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+        <%= form.label :delivery_channel, "Delivery Method", class: "block text-sm font-semibold text-[#523519] mb-2" %>
         <%= form.select :delivery_channel, 
             [['Home Delivery', 'home_delivery'], ['Pickup', 'pickup']], 
             { selected: order.delivery_channel || 'home_delivery' },
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900 bg-white" %>
+            class: "w-full px-4 py-3 border-2 border-[#d5b899] rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
       </div>
 
       <div>
-        <%= form.label :delivery_cost, "Delivery Cost (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+        <%= form.label :delivery_cost, "Delivery Cost (฿)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+        <% delivery_cost_class = "w-full px-4 py-3 border-2 #{order.errors[:delivery_cost].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314]" %>
         <%= form.number_field :delivery_cost, step: 0.01, value: order.delivery_cost || Setting.instance.default_delivery_cost, id: "delivery_cost",
-            class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900" %>
+            class: delivery_cost_class %>
+        <% if order.errors[:delivery_cost].any? %>
+          <p class="mt-1 text-sm text-red-600"><%= order.errors[:delivery_cost].first %></p>
+        <% end %>
       </div>
     </div>
   </div>
@@ -96,18 +147,26 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <%= form.label :pork_quantity, "Quantity", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <%= form.label :pork_quantity, "Quantity", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <% pork_quantity_class = "w-full px-4 py-3 border-2 #{order.errors[:pork_quantity].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl transition-all duration-200 text-[#365314] bg-white" %>
             <%= form.number_field :pork_quantity, min: 0, value: order.pork_quantity || 0, id: "pork_quantity",
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 bg-white",
+                class: pork_quantity_class,
                 style: "focus:border-color: #b91c1c; focus:ring-color: #b91c1c;",
                 oninput: "calculateTotal()", onchange: "calculateTotal()" %>
+            <% if order.errors[:pork_quantity].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= order.errors[:pork_quantity].first %></p>
+            <% end %>
           </div>
           <div>
-            <%= form.label :pork_unit_price, "Price per unit (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <%= form.label :pork_unit_price, "Price per unit (฿)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <% pork_unit_price_class = "w-full px-4 py-3 border-2 #{order.errors[:pork_unit_price].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl transition-all duration-200 text-[#365314] #{'bg-gray-50 cursor-not-allowed' if order.new_record?}" %>
             <%= form.number_field :pork_unit_price, step: 0.01, value: order.pork_unit_price || Setting.instance.pork_unit_price, id: "pork_unit_price", readonly: order.new_record?,
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 #{'bg-gray-50 cursor-not-allowed' if order.new_record?}" %>
+                class: pork_unit_price_class %>
             <% if order.new_record? %>
               <p class="text-xs text-gray-500 mt-1">Price set from Settings</p>
+            <% end %>
+            <% if order.errors[:pork_unit_price].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= order.errors[:pork_unit_price].first %></p>
             <% end %>
           </div>
         </div>
@@ -130,18 +189,26 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <%= form.label :chicken_quantity, "Quantity", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <%= form.label :chicken_quantity, "Quantity", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <% chicken_quantity_class = "w-full px-4 py-3 border-2 #{order.errors[:chicken_quantity].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl transition-all duration-200 text-[#365314] bg-white" %>
             <%= form.number_field :chicken_quantity, min: 0, value: order.chicken_quantity || 0, id: "chicken_quantity",
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 bg-white",
+                class: chicken_quantity_class,
                 style: "focus:border-color: #365314; focus:ring-color: #365314;",
                 oninput: "calculateTotal()", onchange: "calculateTotal()" %>
+            <% if order.errors[:chicken_quantity].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= order.errors[:chicken_quantity].first %></p>
+            <% end %>
           </div>
           <div>
-            <%= form.label :chicken_unit_price, "Price per unit (฿)", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <%= form.label :chicken_unit_price, "Price per unit (฿)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+            <% chicken_unit_price_class = "w-full px-4 py-3 border-2 #{order.errors[:chicken_unit_price].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl transition-all duration-200 text-[#365314] #{'bg-gray-50 cursor-not-allowed' if order.new_record?}" %>
             <%= form.number_field :chicken_unit_price, step: 0.01, value: order.chicken_unit_price || Setting.instance.chicken_unit_price, id: "chicken_unit_price", readonly: order.new_record?,
-                class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all duration-200 text-gray-900 #{'bg-gray-50 cursor-not-allowed' if order.new_record?}" %>
+                class: chicken_unit_price_class %>
             <% if order.new_record? %>
               <p class="text-xs text-gray-500 mt-1">Price set from Settings</p>
+            <% end %>
+            <% if order.errors[:chicken_unit_price].any? %>
+              <p class="mt-1 text-sm text-red-600"><%= order.errors[:chicken_unit_price].first %></p>
             <% end %>
           </div>
         </div>
@@ -198,12 +265,16 @@
     </div>
     
     <div>
-      <%= form.label :status, "Status", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+      <%= form.label :status, "Status", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+      <% status_class = "w-full px-4 py-3 border-2 #{order.errors[:status].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
       <%= form.select :status, 
           [['Pending', 'pending'], ['Preparing', 'preparing'], ['Ready', 'ready'], 
            ['Delivered', 'delivered'], ['Cancelled', 'cancelled']], 
           { selected: order.status || 'pending' },
-          class: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 text-gray-900 bg-white" %>
+          class: status_class %>
+      <% if order.errors[:status].any? %>
+        <p class="mt-1 text-sm text-red-600"><%= order.errors[:status].first %></p>
+      <% end %>
     </div>
   </div>
 
@@ -390,4 +461,151 @@
       }
     }
   });
+
+  // Form validation with inline error messages
+  function validateForm() {
+    let isValid = true;
+    const errors = {};
+
+    // Required fields
+    const requiredFields = {
+      'order_customer_name': 'Customer name is required',
+      'order_customer_address': 'Delivery address is required',
+      'order_order_date': 'Order date is required',
+      'order_delivery_date': 'Delivery date is required'
+    };
+
+    // Clear previous errors
+    Object.keys(requiredFields).forEach(fieldId => {
+      const field = document.getElementById(fieldId);
+      const errorElement = document.getElementById(fieldId.replace('order_', '') + '_error');
+      
+      if (field) {
+        field.classList.remove('border-red-500');
+        field.classList.add('border-[#d5b899]');
+      }
+      
+      if (errorElement) {
+        errorElement.classList.add('hidden');
+      }
+    });
+
+    // Validate required fields
+    Object.keys(requiredFields).forEach(fieldId => {
+      const field = document.getElementById(fieldId);
+      const errorElement = document.getElementById(fieldId.replace('order_', '') + '_error');
+      
+      if (field && (!field.value || field.value.trim() === '')) {
+        isValid = false;
+        errors[fieldId] = requiredFields[fieldId];
+        
+        // Show error styling
+        field.classList.remove('border-[#d5b899]');
+        field.classList.add('border-red-500');
+        
+        // Show error message
+        if (errorElement) {
+          errorElement.classList.remove('hidden');
+        }
+      }
+    });
+
+    // Validate quantities (must be >= 0)
+    const porkQty = parseFloat(document.getElementById('pork_quantity')?.value) || 0;
+    const chickenQty = parseFloat(document.getElementById('chicken_quantity')?.value) || 0;
+    
+    if (porkQty < 0) {
+      isValid = false;
+      const field = document.getElementById('pork_quantity');
+      if (field) {
+        field.classList.remove('border-[#d5b899]');
+        field.classList.add('border-red-500');
+      }
+    }
+    
+    if (chickenQty < 0) {
+      isValid = false;
+      const field = document.getElementById('chicken_quantity');
+      if (field) {
+        field.classList.remove('border-[#d5b899]');
+        field.classList.add('border-red-500');
+      }
+    }
+
+    // Validate that at least one quantity is > 0
+    if (porkQty === 0 && chickenQty === 0) {
+      isValid = false;
+      alert('Please enter at least one quantity for pork or chicken cookies.');
+    }
+
+    return isValid;
+  }
+
+  // Add real-time validation on blur
+  function setupValidationListeners() {
+    const requiredFields = ['order_customer_name', 'order_customer_address', 'order_order_date', 'order_delivery_date'];
+    
+    requiredFields.forEach(fieldId => {
+      const field = document.getElementById(fieldId);
+      if (field) {
+        field.addEventListener('blur', function() {
+          const errorElement = document.getElementById(fieldId.replace('order_', '') + '_error');
+          
+          if (!this.value || this.value.trim() === '') {
+            this.classList.remove('border-[#d5b899]');
+            this.classList.add('border-red-500');
+            if (errorElement) {
+              errorElement.classList.remove('hidden');
+            }
+          } else {
+            this.classList.remove('border-red-500');
+            this.classList.add('border-[#d5b899]');
+            if (errorElement) {
+              errorElement.classList.add('hidden');
+            }
+          }
+        });
+
+        field.addEventListener('input', function() {
+          if (this.value && this.value.trim() !== '') {
+            this.classList.remove('border-red-500');
+            this.classList.add('border-[#d5b899]');
+            const errorElement = document.getElementById(fieldId.replace('order_', '') + '_error');
+            if (errorElement) {
+              errorElement.classList.add('hidden');
+            }
+          }
+        });
+      }
+    });
+  }
+
+  // Setup validation on form submit
+  const form = document.querySelector('form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      if (!validateForm()) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Scroll to first error
+        const firstError = document.querySelector('.border-red-500');
+        if (firstError) {
+          firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstError.focus();
+        }
+        
+        return false;
+      }
+    });
+  }
+
+  // Setup validation listeners
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupValidationListeners);
+  } else {
+    setupValidationListeners();
+  }
+  
+  document.addEventListener('turbo:load', setupValidationListeners);
 </script>
