@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" width="40" height="40" aria-hidden="true">
+  <!-- Pet paw: 4 toe pads + main pad (white on transparent for use on dark background) -->
+  <circle cx="9" cy="9.5" r="2.5" fill="#ffffff"/>
+  <circle cx="15" cy="9.5" r="2.5" fill="#ffffff"/>
+  <circle cx="10.5" cy="13" r="2" fill="#ffffff"/>
+  <circle cx="13.5" cy="13" r="2" fill="#ffffff"/>
+  <ellipse cx="12" cy="18" rx="5" ry="4" fill="#ffffff"/>
+</svg>

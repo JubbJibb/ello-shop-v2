@@ -44,7 +44,7 @@ The application follows the **Model-View-Controller (MVC)** pattern:
 - **Views:** Presentation layer (`app/views/admin/`)
   - ERB templates with Tailwind CSS styling
   - Reusable partials for forms and components
-  - Responsive layouts with sidebar navigation
+  - Responsive layouts with top navigation bar
 
 ### Application Structure
 ```
@@ -225,9 +225,13 @@ end
 #### Component Structure
 ```
 Layout (application.html.erb)
-├── Sidebar (partial)
-│   ├── Navigation links
-│   └── Active state management
+├── Top Navigation Bar (partial: layouts/_top_nav.html.erb)
+│   ├── Brand: paw icon (🐾) + "Ellö Admin" (links to dashboard)
+│   ├── Main links: Dashboard, Order, Cost, Margin, Setting
+│   ├── Active state: dark brown pill (#523519) with white text, no shadow
+│   ├── Stats dropdown (order statistics)
+│   ├── Download dropdown (Orders/Costs Excel export)
+│   └── Mobile: hamburger menu with collapsible nav
 ├── Main Content Area
 │   ├── Banner Image
 │   ├── Page Header
@@ -905,7 +909,7 @@ The application uses a custom color scheme inspired by warm, earthy tones:
 - Emerald-100/Emerald-700 - Delivered
 
 ### UI Components
-- **Sidebar Navigation:** Fixed left sidebar with menu items
+- **Top Navigation Bar:** Fixed top bar with paw icon (🐾) + "Ellö Admin" branding, main links (Dashboard, Order, Cost, Margin, Setting), Stats and Download dropdowns. Active menu item is a dark brown (#523519) pill with white text and no shadow.
 - **Banner Image:** Customizable banner at top of pages
 - **Cards:** Gradient backgrounds with rounded corners
 - **Tables:** Responsive tables with hover effects
@@ -921,7 +925,7 @@ The application uses a custom color scheme inspired by warm, earthy tones:
 ### Responsive Design
 - Mobile-first approach
 - Breakpoints: sm, md, lg
-- Collapsible sidebar on mobile
+- Top nav collapses to hamburger menu on mobile with full nav and dropdowns
 - Responsive tables with horizontal scroll
 
 ### Design Features
@@ -1198,7 +1202,7 @@ rails db:migrate
 - ✅ Excel export for orders (all order details with formatted styling)
 - ✅ Excel export for costs (with category breakdown and summaries)
 - ✅ Formatted Excel files with custom headers, colors, and column widths
-- ✅ Download links in sidebar "Downloads" menu
+- ✅ Download links in top nav "Download" dropdown (Orders / Costs)
 - ✅ Automatic file naming with current date
 
 ---
@@ -1232,6 +1236,11 @@ rails db:migrate
 ---
 
 ## 🆕 Recent Improvements
+
+### Navigation & Branding
+- **Top nav branding:** Paw icon (🐾) before "Ellö Admin", no version label. Brand links to dashboard.
+- **Active state:** Current section is a dark brown (#523519) pill with white text; no shadow or extra border.
+- **Layout:** Fixed top navigation bar (not sidebar) with Dashboard, Order, Cost, Margin, Setting; Stats and Download dropdowns; mobile hamburger menu.
 
 ### Enhanced Cost Management System
 - **Reorganized Cost Categories:** Costs now organized into 3 main categories:
@@ -1289,9 +1298,9 @@ The application uses `caxlsx_rails` (via `caxlsx` gem) for Excel file generation
 - Both exports include formatted headers, custom colors, auto-sized columns, and summary rows
 
 **Accessing Exports:**
-- Navigate to the sidebar and click "Downloads" section
-- Click "Orders" to download all orders as Excel (`.xlsx` format)
-- Click "Costs" to download all costs as Excel (`.xlsx` format)
+- Use the top nav **Download** dropdown
+- Choose **Orders** to download all orders as Excel (`.xlsx` format)
+- Choose **Costs** to download all costs as Excel (`.xlsx` format)
 - Files are automatically named with current date (e.g., `orders_20260126.xlsx`)
 
 ### Interactive Charts
