@@ -76,6 +76,34 @@ class Admin::OrdersController < ApplicationController
     end
   end
 
+  def bulk_update_status
+    order_ids = params[:order_ids] || []
+    new_status = params[:status]
+
+    if order_ids.empty?
+      redirect_params = build_redirect_params
+      redirect_to admin_orders_path(redirect_params), alert: 'Please select at least one order.'
+      return
+    end
+
+    if new_status.blank? || !Order.statuses.keys.include?(new_status)
+      redirect_params = build_redirect_params
+      redirect_to admin_orders_path(redirect_params), alert: 'Please select a valid status.'
+      return
+    end
+
+    orders = Order.where(id: order_ids)
+    updated_count = orders.update_all(status: Order.statuses[new_status])
+
+    if updated_count > 0
+      redirect_params = build_redirect_params
+      redirect_to admin_orders_path(redirect_params), notice: "Successfully updated #{updated_count} #{'order'.pluralize(updated_count)} to #{new_status.humanize}! ✅"
+    else
+      redirect_params = build_redirect_params
+      redirect_to admin_orders_path(redirect_params), alert: 'Failed to update orders.'
+    end
+  end
+
   def destroy
     @order.destroy
     redirect_to admin_orders_path, notice: 'Order deleted successfully! 🗑️', status: :see_other

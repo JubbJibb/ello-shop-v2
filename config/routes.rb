@@ -4,6 +4,9 @@ Rails.application.routes.draw do
       member do
         patch :update_status
       end
+      collection do
+        patch :bulk_update_status
+      end
     end
     resources :costs
     resource :setting, only: [:show, :edit, :update], controller: 'setting'
