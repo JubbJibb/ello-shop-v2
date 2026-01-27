@@ -1,15 +1,16 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# name must be unique (index_cost_categories_on_name)
 
 one:
-  name: MyString
-  category_type: MyString
-  display_name: MyString
+  name: test_cookie_category
+  category_type: cookie
+  display_name: Test Cookie Cost
   active: false
   position: 1
 
 two:
-  name: MyString
-  category_type: MyString
-  display_name: MyString
+  name: test_packaging_category
+  category_type: packaging
+  display_name: Test Packaging Cost
   active: false
-  position: 1
+  position: 2

@@ -14,18 +14,18 @@ class Admin::CostsController < ApplicationController
     # Category filter for packaging costs
     @packaging_category_filter = params[:packaging_category].presence
 
-    # Sort parameter for packaging costs
-    @packaging_sort = params[:packaging_sort] || 'expense_date'
-    @packaging_direction = params[:packaging_direction] || 'desc'
-    @packaging_direction = 'desc' unless ['asc', 'desc'].include?(@packaging_direction)
+    # Sort parameter for packaging costs (whitelist column; default asc/desc)
+    allowed_sort_columns = %w[expense_date amount category]
+    @packaging_sort = allowed_sort_columns.include?(params[:packaging_sort]) ? params[:packaging_sort] : 'expense_date'
+    @packaging_direction = %w[asc desc].include?(params[:packaging_direction]) ? params[:packaging_direction] : 'desc'
 
     # Group costs by main category
     @cookie_costs = @costs.cookie_costs.order(:order_date, :product_type)
     
-    # Apply filtering and sorting to packaging costs
+    # Apply filtering and sorting to packaging costs (reorder replaces .recent so sort works)
     @packaging_costs = @costs.packaging_costs
     @packaging_costs = @packaging_costs.where(category: @packaging_category_filter) if @packaging_category_filter.present?
-    @packaging_costs = @packaging_costs.order("#{@packaging_sort} #{@packaging_direction}")
+    @packaging_costs = @packaging_costs.reorder("#{@packaging_sort} #{@packaging_direction}")
     
     @marketing_costs = @costs.marketing_costs.order(:expense_date)
 
