@@ -1251,6 +1251,8 @@ rails db:migrate
 - **Category-Specific Entry:** "Create Entry" buttons in each cost section that pre-select the appropriate category
 - **Separate Product Display:** Cookie costs now display pork and chicken on separate rows for better clarity
 - **Grouped Summary:** Cost summary cards grouped in a single container frame with total cost
+- **Costs Page Styling:** Costs index uses the same layout and color pattern as Orders (containers with `border-2 border-[#d5b899]`, gradient backgrounds, summary cards with solid #523519 icon boxes, primary buttons `bg-[#7d634a] hover:bg-[#f5ae69]`, table headers `from-[#ecfccb] to-[#d5b899]`).
+- **Packaging & Others Sort:** Date column in Packaging & Others is sortable; click the Date header to toggle asc/desc. Sort is applied via `reorder` so it overrides the default order.
 
 ### Enhanced Dashboard
 - **Timeline Chart:** Now displays total orders by date (based on `order_date` field) instead of status breakdown
@@ -1271,6 +1273,10 @@ rails db:migrate
 - **Sortable Columns:** Click table headers to sort by order number, date, customer, total, or status
 - **Better Filtering:** Improved date range and status filtering with preserved parameters
 - **Status Cards:** Visual status count cards at the top of orders page
+
+### Settings Page
+- **Settings (show):** `/admin/setting` — Edit button is in the top right of the Default Prices container, next to the "Default Prices" heading. Tabs for Default Prices and Cost Categories; Cost Categories tab links to cost categories management.
+- **Settings (edit):** `/admin/setting/edit` — Layout matches the settings show page: same banner, header ("Settings" / "Configure default prices and cost categories"), Back to Settings in header, same tabs (Default Prices active, Cost Categories links to show with `#categories`). Form uses the same 3-column grid for Pork, Chicken, and Default Delivery Cost cards. Cancel and Update Settings appear together in one row at the bottom of the container.
 
 ### Code Quality Improvements
 - **Service Objects:** Extracted business logic into reusable services (`RevenueCalculator`, `TimelineBuilder`)
