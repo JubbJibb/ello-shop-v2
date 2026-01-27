@@ -461,83 +461,100 @@
         <span class="ml-auto text-lg font-bold text-[#365314]">฿<%= format_currency(@packaging_total || 0) %></span>
       </div>
 
-      <!-- Packaging Subcategory Summary -->
-      <% 
-        # Get packaging categories dynamically
-        packaging_cats = if CostCategory.table_exists? && CostCategory.packaging_categories.any?
-          CostCategory.packaging_categories.ordered
-        else
-          # Fallback to hardcoded list
-          [
-            OpenStruct.new(display_name: 'Bag Cost', name: 'bag_cost'),
-            OpenStruct.new(display_name: 'Box Cost', name: 'box_cost'),
-            OpenStruct.new(display_name: 'Bubble Wrap Cost', name: 'bubble_wrap_cost'),
-            OpenStruct.new(display_name: 'Tape Cost', name: 'tape_cost'),
-            OpenStruct.new(display_name: 'Moisture Bag Cost', name: 'moisture_bag_cost'),
-            OpenStruct.new(display_name: 'Free Gift Cost', name: 'free_gift_cost'),
-            OpenStruct.new(display_name: 'Sticker Label Cost', name: 'sticker_label_cost')
-          ]
-        end
-        cols = packaging_cats.count
-        grid_cols = [cols, 7].min
-      %>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6" style="grid-template-columns: repeat(<%= grid_cols %>, minmax(0, 1fr));">
-        <% packaging_cats.each do |cat| %>
-          <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1"><%= cat.display_name %></p>
-            <p class="text-lg font-bold text-gray-900">฿<%= format_currency(@packaging_by_category[cat.display_name] || 0) %></p>
+      <!-- Two Column Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Left Column: Category Totals -->
+        <div class="lg:col-span-2 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 border-2 border-[#d5b899]">
+          <h3 class="text-lg font-bold text-[#523519] mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Category Totals
+          </h3>
+          <% 
+            # Get packaging categories dynamically
+            packaging_cats = if CostCategory.table_exists? && CostCategory.packaging_categories.any?
+              CostCategory.packaging_categories.ordered
+            else
+              # Fallback to hardcoded list
+              [
+                OpenStruct.new(display_name: 'Bag Cost', name: 'bag_cost'),
+                OpenStruct.new(display_name: 'Box Cost', name: 'box_cost'),
+                OpenStruct.new(display_name: 'Bubble Wrap Cost', name: 'bubble_wrap_cost'),
+                OpenStruct.new(display_name: 'Tape Cost', name: 'tape_cost'),
+                OpenStruct.new(display_name: 'Moisture Bag Cost', name: 'moisture_bag_cost'),
+                OpenStruct.new(display_name: 'Free Gift Cost', name: 'free_gift_cost'),
+                OpenStruct.new(display_name: 'Sticker Label Cost', name: 'sticker_label_cost')
+              ]
+            end
+          %>
+          <div class="space-y-2">
+            <% packaging_cats.each do |cat| %>
+              <% category_total = @packaging_by_category[cat.display_name] || 0 %>
+              <div class="flex items-center justify-between py-2 border-b border-gray-300 last:border-b-0">
+                <span class="text-sm font-semibold text-[#523519]"><%= cat.display_name %></span>
+                <span class="text-base font-bold text-[#365314]">฿<%= format_currency(category_total) %></span>
+              </div>
+            <% end %>
+            <!-- Total Row -->
+            <div class="flex items-center justify-between pt-3 mt-3 border-t-2 border-[#523519]">
+              <span class="text-base font-bold text-[#523519]">Total</span>
+              <span class="text-xl font-bold text-[#365314]">฿<%= format_currency(@packaging_total || 0) %></span>
+            </div>
           </div>
-        <% end %>
-      </div>
-
-      <% if @packaging_costs.any? %>
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-[#E8DDD0]">
-            <thead class="bg-gradient-to-r from-[#ecfccb] to-[#d5b899]">
-              <tr>
-                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Date</th>
-                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Category</th>
-                <th scope="col" class="px-4 py-3 text-right text-xs font-semibold text-[#365314] uppercase tracking-wider">Amount</th>
-                <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-[#365314] uppercase tracking-wider">Description</th>
-                <th scope="col" class="px-4 py-3 text-center text-xs font-semibold text-[#365314] uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-[#ecfccb]">
-              <% @packaging_costs.each do |cost| %>
-                <tr class="hover:bg-[#f5ae69]/30 transition-colors duration-200">
-                  <td class="px-4 py-4 whitespace-nowrap">
-                    <div class="text-sm font-semibold text-[#365314]"><%= cost.expense_date.strftime('%d/%m/%Y') %></div>
-                  </td>
-                  <td class="px-4 py-4 whitespace-nowrap">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#ecfccb] text-[#365314] border border-[#d5b899]">
-                      <%= cost.category_display_name %>
-                    </span>
-                  </td>
-                  <td class="px-4 py-4 whitespace-nowrap text-right">
-                    <div class="text-sm font-bold text-[#365314]">฿<%= format_currency(cost.amount) %></div>
-                  </td>
-                  <td class="px-4 py-4">
-                    <div class="text-sm text-[#365314] max-w-xs truncate"><%= cost.description || '-' %></div>
-                  </td>
-                  <td class="px-4 py-4 whitespace-nowrap text-center">
-                    <div class="flex items-center justify-center gap-2">
-                      <%= link_to edit_admin_cost_path(cost), 
-                          class: 'p-2 text-[#bf9a73] hover:text-[#523519] hover:bg-[#f5ae69] rounded-lg transition-all duration-200', 
-                          title: 'Edit' do %>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                        </svg>
-                      <% end %>
-                    </div>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
         </div>
-      <% else %>
-        <p class="text-center text-[#bf9a73] py-8">No packaging costs recorded for this period.</p>
-      <% end %>
+
+        <!-- Right Column: Cost Entries List -->
+        <div class="lg:col-span-3 bg-white rounded-xl border-2 border-[#d5b899]">
+          <div class="p-4 border-b border-[#d5b899] bg-gradient-to-r from-[#ecfccb] to-[#d5b899]">
+            <h3 class="text-lg font-bold text-[#523519] flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              Cost Entries
+            </h3>
+          </div>
+          
+          <% if @packaging_costs.any? %>
+            <div class="overflow-y-auto" style="max-height: 600px;">
+              <div class="divide-y divide-[#ecfccb]">
+                <% @packaging_costs.each do |cost| %>
+                  <div class="p-4 hover:bg-[#f5ae69]/20 transition-colors duration-200">
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-2">
+                          <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-[#ecfccb] text-[#365314] border border-[#d5b899]">
+                            <%= cost.category_display_name %>
+                          </span>
+                          <span class="text-xs text-[#bf9a73]"><%= cost.expense_date.strftime('%d/%m/%Y') %></span>
+                        </div>
+                        <p class="text-sm text-[#365314] line-clamp-2"><%= cost.description || 'No description' %></p>
+                      </div>
+                      <div class="flex items-center gap-3 flex-shrink-0">
+                        <span class="text-base font-bold text-[#365314] whitespace-nowrap">฿<%= format_currency(cost.amount) %></span>
+                        <%= link_to edit_admin_cost_path(cost), 
+                            class: 'p-2 text-[#bf9a73] hover:text-[#523519] hover:bg-[#f5ae69] rounded-lg transition-all duration-200', 
+                            title: 'Edit' do %>
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                          </svg>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% else %>
+            <div class="p-8 text-center">
+              <svg class="mx-auto h-12 w-12 text-[#bf9a73] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <p class="text-[#bf9a73]">No packaging costs recorded for this period.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
       
       <!-- Create Entry Button -->
       <div class="flex justify-end mt-6 pt-6 border-t border-[#d5b899]">

@@ -26,6 +26,9 @@ class Admin::CostsController < ApplicationController
     @packaging_by_category = @packaging_costs.reorder(nil).group(:category).sum(:amount).transform_keys do |key|
       Cost.category_mapping[key]
     end
+    
+    # Group packaging costs by category for display
+    @packaging_costs_by_category = @packaging_costs.group_by(&:category)
 
     # All time totals
     all_costs = Cost.all
