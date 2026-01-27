@@ -122,3 +122,37 @@ select:hover {
     background-position: 100% 0;
   }
 }
+
+/* Cursor pointer for all clickable elements */
+a,
+button,
+[data-action],
+[onclick],
+[role="button"],
+.cursor-pointer,
+.sortable,
+.clickable {
+  cursor: pointer !important;
+}
+
+/* Chart.js canvas should show pointer on hover for interactive charts */
+canvas[data-chart] {
+  cursor: pointer;
+}
+
+/* Status badges and dropdowns */
+[data-controller="status-dropdown"] button,
+.status-badge {
+  cursor: pointer !important;
+}
+
+/* Table rows that are clickable */
+tr[data-href],
+tr[onclick] {
+  cursor: pointer;
+}
+
+/* Links in tables */
+table a {
+  cursor: pointer !important;
+}

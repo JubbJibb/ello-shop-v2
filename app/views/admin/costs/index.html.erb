@@ -207,6 +207,9 @@
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                onHover: (event, elements) => {
+                  event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+                },
                 plugins: {
                   legend: {
                     position: 'bottom',
@@ -257,6 +260,9 @@
               options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                onHover: (event, elements) => {
+                  event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+                },
                 plugins: {
                   legend: {
                     display: false

@@ -480,6 +480,9 @@
           axis: 'x',
           intersect: false
         },
+        onHover: (event, elements) => {
+          event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+        },
         elements: {
           point: {
             hoverRadius: 8
@@ -618,6 +621,9 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        onHover: (event, elements) => {
+          event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+        },
         onClick: (event, elements) => {
           if (elements.length > 0) {
             const element = elements[0];
