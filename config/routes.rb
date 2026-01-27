@@ -9,6 +9,7 @@ Rails.application.routes.draw do
       end
     end
     resources :costs
+    resources :cost_categories
     resource :setting, only: [:show, :edit, :update], controller: 'setting'
     get 'dashboard', to: 'dashboard#index', as: 'dashboard'
     get 'margin', to: 'margin#index', as: 'margin'

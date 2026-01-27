@@ -462,11 +462,30 @@
       </div>
 
       <!-- Packaging Subcategory Summary -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-        <% ['Bag Cost', 'Box Cost', 'Bubble Wrap Cost', 'Tape Cost', 'Moisture Bag Cost', 'Free Gift Cost'].each_with_index do |cat_name, idx| %>
+      <% 
+        # Get packaging categories dynamically
+        packaging_cats = if CostCategory.table_exists? && CostCategory.packaging_categories.any?
+          CostCategory.packaging_categories.ordered
+        else
+          # Fallback to hardcoded list
+          [
+            OpenStruct.new(display_name: 'Bag Cost', name: 'bag_cost'),
+            OpenStruct.new(display_name: 'Box Cost', name: 'box_cost'),
+            OpenStruct.new(display_name: 'Bubble Wrap Cost', name: 'bubble_wrap_cost'),
+            OpenStruct.new(display_name: 'Tape Cost', name: 'tape_cost'),
+            OpenStruct.new(display_name: 'Moisture Bag Cost', name: 'moisture_bag_cost'),
+            OpenStruct.new(display_name: 'Free Gift Cost', name: 'free_gift_cost'),
+            OpenStruct.new(display_name: 'Sticker Label Cost', name: 'sticker_label_cost')
+          ]
+        end
+        cols = packaging_cats.count
+        grid_cols = [cols, 7].min
+      %>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6" style="grid-template-columns: repeat(<%= grid_cols %>, minmax(0, 1fr));">
+        <% packaging_cats.each do |cat| %>
           <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1"><%= cat_name %></p>
-            <p class="text-lg font-bold text-gray-900">฿<%= format_currency(@packaging_by_category[cat_name] || 0) %></p>
+            <p class="text-xs font-semibold text-gray-600 mb-1"><%= cat.display_name %></p>
+            <p class="text-lg font-bold text-gray-900">฿<%= format_currency(@packaging_by_category[cat.display_name] || 0) %></p>
           </div>
         <% end %>
       </div>

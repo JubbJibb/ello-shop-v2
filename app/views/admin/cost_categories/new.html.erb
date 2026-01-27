@@ -1,0 +1,185 @@
+<div class="min-h-screen">
+  <!-- Banner Image Section -->
+  <div class="w-full bg-[#D5B899] relative overflow-hidden" style="background-color: #D5B899;">
+    <div class="w-full h-auto">
+      <%= image_tag 'NewBanner.png', alt: 'Ellö - Homemade Cookies for Dog', class: 'w-full h-auto object-cover', style: 'max-height: 250px; object-fit: cover;' %>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-[#bf9a73] to-[#d5b899] shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#523519] mb-1 tracking-tight">
+            New Cost Category
+          </h2>
+          <p class="text-[#365314] text-sm font-medium">Add a new cost category for flexible expense tracking</p>
+        </div>
+        <%= link_to admin_cost_categories_path, 
+            class: 'inline-flex items-center gap-2 text-[#bf9a73] hover:text-[#f5ae69] font-medium transition-colors group' do %>
+          <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Back to Categories
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 -mt-4">
+    <%= form_with(model: [:admin, @cost_category], local: true, class: "space-y-6", data: { turbo: false }) do |form| %>
+      <% if @cost_category.errors.any? %>
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-6 py-4 rounded-lg shadow-xl mb-6">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-red-800">
+                <%= pluralize(@cost_category.errors.count, "error") %> prohibited this category from being saved:
+              </h3>
+              <div class="mt-2 text-sm text-red-700">
+                <ul class="list-disc pl-5 space-y-1">
+                  <% @cost_category.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="bg-white rounded-2xl shadow-lg p-8 border-2 border-[#d5b899]">
+        <div class="space-y-6">
+          <!-- Basic Information -->
+          <div>
+            <h3 class="text-lg font-bold text-[#523519] mb-4">Basic Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <%= form.label :name, "Category Name (Internal)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+                <% name_class = "w-full px-4 py-3 border-2 #{@cost_category.errors[:name].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+                <%= form.text_field :name, required: true, placeholder: "e.g., ribbon_cost", class: name_class %>
+                <p class="mt-1 text-xs text-[#bf9a73]">Internal identifier (lowercase, underscore separated)</p>
+                <% if @cost_category.errors[:name].any? %>
+                  <p class="mt-1 text-sm text-red-600"><%= @cost_category.errors[:name].first %></p>
+                <% end %>
+              </div>
+
+              <div>
+                <%= form.label :display_name, "Display Name", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+                <% display_name_class = "w-full px-4 py-3 border-2 #{@cost_category.errors[:display_name].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+                <%= form.text_field :display_name, required: true, placeholder: "e.g., Ribbon Cost", class: display_name_class %>
+                <% if @cost_category.errors[:display_name].any? %>
+                  <p class="mt-1 text-sm text-red-600"><%= @cost_category.errors[:display_name].first %></p>
+                <% end %>
+              </div>
+
+              <div>
+                <%= form.label :category_type, "Main Category Type", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+                <% category_type_class = "w-full px-4 py-3 border-2 #{@cost_category.errors[:category_type].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+                <%= form.select :category_type, 
+                    options_for_select([
+                      ['Cookie Cost', 'cookie'],
+                      ['Packaging & Others', 'packaging'],
+                      ['Marketing', 'marketing']
+                    ], @cost_category.category_type),
+                    { prompt: 'Select main category type' },
+                    { required: true, class: category_type_class } %>
+                <% if @cost_category.errors[:category_type].any? %>
+                  <p class="mt-1 text-sm text-red-600"><%= @cost_category.errors[:category_type].first %></p>
+                <% end %>
+              </div>
+
+              <div>
+                <%= form.label :position, "Display Position", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+                <% position_class = "w-full px-4 py-3 border-2 #{@cost_category.errors[:position].any? ? 'border-red-500' : 'border-[#d5b899]'} rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] bg-white" %>
+                <%= form.number_field :position, value: @cost_category.position || 0, min: 0, class: position_class %>
+                <p class="mt-1 text-xs text-[#bf9a73]">Lower numbers appear first</p>
+                <% if @cost_category.errors[:position].any? %>
+                  <p class="mt-1 text-sm text-red-600"><%= @cost_category.errors[:position].first %></p>
+                <% end %>
+              </div>
+
+              <div class="md:col-span-2">
+                <%= form.label :description, "Description (Optional)", class: "block text-sm font-semibold text-[#523519] mb-2" %>
+                <%= form.text_area :description, rows: 2, 
+                    class: "w-full px-4 py-3 border-2 border-[#d5b899] rounded-xl focus:ring-2 focus:ring-[#f5ae69] focus:border-[#f5ae69] transition-all duration-200 text-[#365314] placeholder-gray-400 resize-none",
+                    placeholder: "Add a description for this category..." %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Field Requirements (for Cookie Cost type) -->
+          <div id="field-requirements" style="display: none;">
+            <h3 class="text-lg font-bold text-[#523519] mb-4">Required Fields</h3>
+            <p class="text-sm text-[#bf9a73] mb-4">Select which fields are required when creating costs in this category:</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div class="flex items-center">
+                <%= form.check_box :requires_product_type, class: "w-4 h-4 text-[#7d634a] border-[#d5b899] rounded focus:ring-[#f5ae69]" %>
+                <%= form.label :requires_product_type, "Product Type", class: "ml-2 text-sm text-[#365314]" %>
+              </div>
+              <div class="flex items-center">
+                <%= form.check_box :requires_order_date, class: "w-4 h-4 text-[#7d634a] border-[#d5b899] rounded focus:ring-[#f5ae69]" %>
+                <%= form.label :requires_order_date, "Order Date", class: "ml-2 text-sm text-[#365314]" %>
+              </div>
+              <div class="flex items-center">
+                <%= form.check_box :requires_amount_kg, class: "w-4 h-4 text-[#7d634a] border-[#d5b899] rounded focus:ring-[#f5ae69]" %>
+                <%= form.label :requires_amount_kg, "Amount (kg)", class: "ml-2 text-sm text-[#365314]" %>
+              </div>
+              <div class="flex items-center">
+                <%= form.check_box :requires_receive_date, class: "w-4 h-4 text-[#7d634a] border-[#d5b899] rounded focus:ring-[#f5ae69]" %>
+                <%= form.label :requires_receive_date, "Receive Date", class: "ml-2 text-sm text-[#365314]" %>
+              </div>
+              <div class="flex items-center">
+                <%= form.check_box :requires_amount_to_pack, class: "w-4 h-4 text-[#7d634a] border-[#d5b899] rounded focus:ring-[#f5ae69]" %>
+                <%= form.label :requires_amount_to_pack, "Amount to Pack", class: "ml-2 text-sm text-[#365314]" %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <h3 class="text-lg font-bold text-[#523519] mb-4">Status</h3>
+            <div class="flex items-center">
+              <%= form.check_box :active, checked: @cost_category.active.nil? ? true : @cost_category.active, class: "w-4 h-4 text-[#7d634a] border-[#d5b899] rounded focus:ring-[#f5ae69]" %>
+              <%= form.label :active, "Active (Category will be available for use)", class: "ml-2 text-sm text-[#365314]" %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 pt-6 border-t border-[#d5b899] flex flex-col sm:flex-row justify-end gap-3">
+          <%= link_to "Cancel", admin_cost_categories_path, 
+              class: "px-8 py-3.5 border-2 border-[#d5b899] rounded-xl text-[#bf9a73] hover:bg-[#f5ae69] hover:border-[#f5ae69] font-semibold transition-all duration-200 text-center" %>
+          <%= form.submit "Create Category", 
+              class: "px-8 py-3.5 bg-[#7d634a] hover:bg-[#f5ae69] text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 cursor-pointer" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  // Show/hide field requirements based on category type
+  document.addEventListener('DOMContentLoaded', function() {
+    const categoryTypeSelect = document.getElementById('cost_category_category_type');
+    const fieldRequirements = document.getElementById('field-requirements');
+    
+    function toggleFieldRequirements() {
+      if (categoryTypeSelect.value === 'cookie') {
+        fieldRequirements.style.display = 'block';
+      } else {
+        fieldRequirements.style.display = 'none';
+      }
+    }
+    
+    if (categoryTypeSelect) {
+      categoryTypeSelect.addEventListener('change', toggleFieldRequirements);
+      toggleFieldRequirements(); // Initial check
+    }
+  });
+</script>

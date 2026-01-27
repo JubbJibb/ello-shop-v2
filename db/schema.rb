@@ -10,9 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_26_160456) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_27_040246) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "cost_categories", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "category_type", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "display_name", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0
+    t.boolean "requires_amount_kg", default: false
+    t.boolean "requires_amount_to_pack", default: false
+    t.boolean "requires_order_date", default: false
+    t.boolean "requires_product_type", default: false
+    t.boolean "requires_receive_date", default: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_cost_categories_on_active"
+    t.index ["category_type"], name: "index_cost_categories_on_category_type"
+    t.index ["name"], name: "index_cost_categories_on_name", unique: true
+    t.index ["position"], name: "index_cost_categories_on_position"
+  end
 
   create_table "costs", force: :cascade do |t|
     t.decimal "amount", precision: 10, scale: 2, default: "0.0", null: false

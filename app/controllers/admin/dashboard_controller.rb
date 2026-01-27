@@ -38,13 +38,21 @@ class Admin::DashboardController < ApplicationController
     @packaging_total = Cost.packaging_costs.sum(:amount)
     @marketing_cost = Cost.marketing_costs.sum(:amount)
     
-    # Packaging subcategories
-    @bag_cost = Cost.where(category: 'bag_cost').sum(:amount)
-    @box_cost = Cost.where(category: 'box_cost').sum(:amount)
-    @bubble_wrap_cost = Cost.where(category: 'bubble_wrap_cost').sum(:amount)
-    @tape_cost = Cost.where(category: 'tape_cost').sum(:amount)
-    @moisture_bag_cost = Cost.where(category: 'moisture_bag_cost').sum(:amount)
-    @free_gift_cost = Cost.where(category: 'free_gift_cost').sum(:amount)
+    # Packaging subcategories (dynamically calculated)
+    if CostCategory.table_exists? && CostCategory.packaging_categories.any?
+      CostCategory.packaging_categories.each do |cat|
+        instance_variable_set("@#{cat.name}", Cost.where(category: cat.name).sum(:amount))
+      end
+    else
+      # Fallback to hardcoded categories
+      @bag_cost = Cost.where(category: 'bag_cost').sum(:amount)
+      @box_cost = Cost.where(category: 'box_cost').sum(:amount)
+      @bubble_wrap_cost = Cost.where(category: 'bubble_wrap_cost').sum(:amount)
+      @tape_cost = Cost.where(category: 'tape_cost').sum(:amount)
+      @moisture_bag_cost = Cost.where(category: 'moisture_bag_cost').sum(:amount)
+      @free_gift_cost = Cost.where(category: 'free_gift_cost').sum(:amount)
+      @sticker_label_cost = Cost.where(category: 'sticker_label_cost').sum(:amount)
+    end
 
     # Group orders by status for pie chart interaction
     @orders_by_status = {

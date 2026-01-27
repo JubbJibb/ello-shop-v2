@@ -34,14 +34,35 @@ class Admin::MarginController < ApplicationController
     @chicken_cookie_cost = costs.cookie_costs.where(product_type: 'chicken').sum(:amount)
     @cookie_cost = @pork_cookie_cost + @chicken_cookie_cost
     
-    # Packaging & Others costs (all subcategories)
-    @bag_cost = costs.where(category: 'bag_cost').sum(:amount)
-    @box_cost = costs.where(category: 'box_cost').sum(:amount)
-    @bubble_wrap_cost = costs.where(category: 'bubble_wrap_cost').sum(:amount)
-    @tape_cost = costs.where(category: 'tape_cost').sum(:amount)
-    @moisture_bag_cost = costs.where(category: 'moisture_bag_cost').sum(:amount)
-    @free_gift_cost = costs.where(category: 'free_gift_cost').sum(:amount)
-    @packaging_total = @bag_cost + @box_cost + @bubble_wrap_cost + @tape_cost + @moisture_bag_cost + @free_gift_cost
+    # Packaging & Others costs (all subcategories - dynamically calculated)
+    @packaging_categories = {}
+    if CostCategory.table_exists? && CostCategory.packaging_categories.any?
+      CostCategory.packaging_categories.each do |cat|
+        cost_amount = costs.where(category: cat.name).sum(:amount)
+        @packaging_categories[cat.name] = cost_amount
+        instance_variable_set("@#{cat.name}", cost_amount)
+      end
+      @packaging_total = @packaging_categories.values.sum
+    else
+      # Fallback to hardcoded categories
+      @bag_cost = costs.where(category: 'bag_cost').sum(:amount)
+      @box_cost = costs.where(category: 'box_cost').sum(:amount)
+      @bubble_wrap_cost = costs.where(category: 'bubble_wrap_cost').sum(:amount)
+      @tape_cost = costs.where(category: 'tape_cost').sum(:amount)
+      @moisture_bag_cost = costs.where(category: 'moisture_bag_cost').sum(:amount)
+      @free_gift_cost = costs.where(category: 'free_gift_cost').sum(:amount)
+      @sticker_label_cost = costs.where(category: 'sticker_label_cost').sum(:amount)
+      @packaging_total = @bag_cost + @box_cost + @bubble_wrap_cost + @tape_cost + @moisture_bag_cost + @free_gift_cost + @sticker_label_cost
+      @packaging_categories = {
+        'bag_cost' => @bag_cost,
+        'box_cost' => @box_cost,
+        'bubble_wrap_cost' => @bubble_wrap_cost,
+        'tape_cost' => @tape_cost,
+        'moisture_bag_cost' => @moisture_bag_cost,
+        'free_gift_cost' => @free_gift_cost,
+        'sticker_label_cost' => @sticker_label_cost
+      }
+    end
     
     # Marketing costs
     @marketing_cost = costs.marketing_costs.sum(:amount)
@@ -74,27 +95,30 @@ class Admin::MarginController < ApplicationController
     @pork_cookie_cost = costs.cookie_costs.where(product_type: 'pork').sum(:amount)
     @chicken_cookie_cost = costs.cookie_costs.where(product_type: 'chicken').sum(:amount)
     
-    # Allocate packaging & others costs based on revenue share
-    @pork_bag_cost = @bag_cost * @pork_revenue_share
-    @pork_box_cost = @box_cost * @pork_revenue_share
-    @pork_bubble_wrap_cost = @bubble_wrap_cost * @pork_revenue_share
-    @pork_tape_cost = @tape_cost * @pork_revenue_share
-    @pork_moisture_bag_cost = @moisture_bag_cost * @pork_revenue_share
-    @pork_free_gift_cost = @free_gift_cost * @pork_revenue_share
-    @pork_packaging_total = @pork_bag_cost + @pork_box_cost + @pork_bubble_wrap_cost + @pork_tape_cost + @pork_moisture_bag_cost + @pork_free_gift_cost
+    # Allocate packaging & others costs based on revenue share (dynamically)
+    @pork_packaging_breakdown = {}
+    @pork_packaging_total = 0
+    @packaging_categories.each do |cat_name, cost_amount|
+      allocated = cost_amount * @pork_revenue_share
+      @pork_packaging_breakdown[cat_name] = allocated
+      instance_variable_set("@pork_#{cat_name}", allocated)
+      @pork_packaging_total += allocated
+    end
     
     # Allocate marketing costs based on revenue share
     @pork_marketing_cost = @marketing_cost * @pork_revenue_share
     
     @pork_total_cost = @pork_cookie_cost + @pork_packaging_total + @pork_marketing_cost
     
-    @chicken_bag_cost = @bag_cost * @chicken_revenue_share
-    @chicken_box_cost = @box_cost * @chicken_revenue_share
-    @chicken_bubble_wrap_cost = @bubble_wrap_cost * @chicken_revenue_share
-    @chicken_tape_cost = @tape_cost * @chicken_revenue_share
-    @chicken_moisture_bag_cost = @moisture_bag_cost * @chicken_revenue_share
-    @chicken_free_gift_cost = @free_gift_cost * @chicken_revenue_share
-    @chicken_packaging_total = @chicken_bag_cost + @chicken_box_cost + @chicken_bubble_wrap_cost + @chicken_tape_cost + @chicken_moisture_bag_cost + @chicken_free_gift_cost
+    # Allocate packaging & others costs based on revenue share (dynamically)
+    @chicken_packaging_breakdown = {}
+    @chicken_packaging_total = 0
+    @packaging_categories.each do |cat_name, cost_amount|
+      allocated = cost_amount * @chicken_revenue_share
+      @chicken_packaging_breakdown[cat_name] = allocated
+      instance_variable_set("@chicken_#{cat_name}", allocated)
+      @chicken_packaging_total += allocated
+    end
     
     # Allocate marketing costs based on revenue share
     @chicken_marketing_cost = @marketing_cost * @chicken_revenue_share

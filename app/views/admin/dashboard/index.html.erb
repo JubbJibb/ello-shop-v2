@@ -181,31 +181,32 @@
       <!-- Packaging Subcategories -->
       <div class="mt-4 pt-4 border-t border-[#d5b899]">
         <h4 class="text-sm font-semibold text-[#523519] mb-3">Packaging Subcategories:</h4>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1">Bag Cost</p>
-            <p class="text-sm font-bold text-gray-900">฿<%= format_currency(@bag_cost) %></p>
-          </div>
-          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1">Box Cost</p>
-            <p class="text-sm font-bold text-gray-900">฿<%= format_currency(@box_cost) %></p>
-          </div>
-          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1">Bubble Wrap</p>
-            <p class="text-sm font-bold text-gray-900">฿<%= format_currency(@bubble_wrap_cost) %></p>
-          </div>
-          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1">Tape Cost</p>
-            <p class="text-sm font-bold text-gray-900">฿<%= format_currency(@tape_cost) %></p>
-          </div>
-          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1">Moisture Bag</p>
-            <p class="text-sm font-bold text-gray-900">฿<%= format_currency(@moisture_bag_cost) %></p>
-          </div>
-          <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-            <p class="text-xs font-semibold text-gray-600 mb-1">Free Gift</p>
-            <p class="text-sm font-bold text-gray-900">฿<%= format_currency(@free_gift_cost) %></p>
-          </div>
+        <% 
+          # Get packaging categories dynamically
+          packaging_cats = if CostCategory.table_exists? && CostCategory.packaging_categories.any?
+            CostCategory.packaging_categories.ordered
+          else
+            # Fallback to hardcoded list
+            [
+              OpenStruct.new(name: 'bag_cost', display_name: 'Bag Cost'),
+              OpenStruct.new(name: 'box_cost', display_name: 'Box Cost'),
+              OpenStruct.new(name: 'bubble_wrap_cost', display_name: 'Bubble Wrap'),
+              OpenStruct.new(name: 'tape_cost', display_name: 'Tape Cost'),
+              OpenStruct.new(name: 'moisture_bag_cost', display_name: 'Moisture Bag'),
+              OpenStruct.new(name: 'free_gift_cost', display_name: 'Free Gift'),
+              OpenStruct.new(name: 'sticker_label_cost', display_name: 'Sticker Label')
+            ]
+          end
+          cols = packaging_cats.count
+          grid_cols = cols <= 6 ? cols : 7
+        %>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" style="grid-template-columns: repeat(<%= [cols, 7].min %>, minmax(0, 1fr));">
+          <% packaging_cats.each do |cat| %>
+            <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+              <p class="text-xs font-semibold text-gray-600 mb-1"><%= cat.display_name %></p>
+              <p class="text-sm font-bold text-gray-900">฿<%= format_currency(Cost.where(category: cat.name).sum(:amount)) %></p>
+            </div>
+          <% end %>
         </div>
       </div>
     </div>
